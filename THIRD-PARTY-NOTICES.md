@@ -182,7 +182,7 @@ implied. See the License for the specific language governing permissions and lim
 License.
 ```
 
-## Lightroom Preset Importer
+## 3rd-Party Preset Tools
 
 Part of `dist/catalogue-worker.js`: the settings parser and the slider mapping, <https://github.com/anthonyreimche/3rd-Party-Preset-Tools>, licensed under the MIT License:
 

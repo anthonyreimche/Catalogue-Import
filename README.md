@@ -31,7 +31,7 @@ If a folder has moved since, or its drive has another letter, press **Locate…*
 - **Ratings, flags and colour labels.** A label comes across when it is named after its colour, in English, French, German or Chinese.
 - **Keywords**, added to those the photo has. Each photo gets the keywords set on it, without the ones above them in the keyword tree. **Hierarchical Keywording** imports the tree itself from a keyword list.
 - **Collections**, into the **Collections** extension (1.2.0 or newer). A collection inside a set is named after both, such as "Travel / Iceland". Without that extension, or with an older one, everything else still comes across.
-- **Develop settings** that Safelight has too: exposure and the tone sliders, texture, clarity, dehaze, vibrance, saturation, white balance, colour mixer, point curves, colour grading, sharpening, noise reduction, vignette, grain, crop and straighten. The sliders go through the same mapping as the Lightroom Preset Importer's. The same numbers don't draw the same picture in two programs, so take the result as a good start rather than a copy.
+- **Develop settings** that Safelight has too: exposure and the tone sliders, texture, clarity, dehaze, vibrance, saturation, white balance, colour mixer, point curves, colour grading, sharpening, noise reduction, vignette, grain, crop and straighten. The sliders go through the same mapping as the 3rd-Party Preset Tools's. The same numbers don't draw the same picture in two programs, so take the result as a good start rather than a copy.
 
 ## What doesn't come from a catalogue
 
@@ -53,7 +53,7 @@ The two programs' sliders don't mean what Safelight's do, so only what does the 
 | Crop | | Yes, also of a straightened photo |
 | Straighten | | Yes, up to 45° |
 
-**Capture One settings.** A session keeps a settings folder for each version of the program. The newest one that holds the photo is read, and of a photo with several variants, the first. A catalogue (`.cocatalog`) isn't read. Single styles import in the Presets panel with **Lightroom Preset Importer** 1.3.0 or newer, which does the mapping here too.
+**Capture One settings.** A session keeps a settings folder for each version of the program. The newest one that holds the photo is read, and of a photo with several variants, the first. A catalogue (`.cocatalog`) isn't read. Single styles import in the Presets panel with **3rd-Party Preset Tools** 1.3.0 or newer, which does the mapping here too.
 
 **darktable sidecars.** The history is read up to the step the photo is at. A photo whose history is only what the program gave it by itself has no edit to bring.
 
