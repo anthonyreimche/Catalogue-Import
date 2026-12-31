@@ -31,7 +31,7 @@ If a folder has moved since, or its drive has another letter, press **Locate…*
 - **Ratings, flags and colour labels.** A label comes across when it is named after its colour, in English, French, German or Chinese.
 - **Keywords**, added to those the photo has. Each photo gets the keywords set on it, without the ones above them in the keyword tree. **Hierarchical Keywording** imports the tree itself from a keyword list.
 - **Collections**, into the **Collections** extension (1.2.0 or newer). A collection inside a set is named after both, such as "Travel / Iceland". Without that extension, or with an older one, everything else still comes across.
-- **Develop settings** that Safelight has too: exposure and the tone sliders, texture, clarity, dehaze, vibrance, saturation, white balance, colour mixer, point curves, colour grading, sharpening, noise reduction, vignette, grain, crop and straighten. The sliders go through the same mapping as the 3rd-Party Preset Tools's. The same numbers don't draw the same picture in two programs, so take the result as a good start rather than a copy.
+- **Develop settings** that Safelight has too: exposure and the tone sliders, texture, clarity, dehaze, vibrance, saturation, white balance, colour mixer, point curves, colour grading, sharpening, noise reduction, vignette, grain, crop and straighten. The sliders go through the same mapping as those in 3rd-Party Preset Tools. The same numbers don't draw the same picture in two programs, so take the result as a good start rather than a copy.
 
 ## What doesn't come from a catalogue
 
