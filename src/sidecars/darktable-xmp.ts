@@ -54,6 +54,9 @@ function isUntouched(description: Element): boolean {
   return !!current && (current === hash("auto") || current === hash("basic"));
 }
 
+/** The branch of the tag tree the program keeps for itself: "darktable|exported",
+ *  "darktable|format|cr2". */
+const OWN_TAGS = /^darktable(\||$)/;
 const lastOf = (path: string) => path.slice(path.lastIndexOf("|") + 1);
 
 /** The sidecar in `text`; null for an XMP file of another program, and for one
@@ -80,7 +83,7 @@ export function readDarktableSidecar(text: string): Sidecar | null {
     label: labels[0] ?? "none",
     otherLabel: false,
     moreLabels: Math.max(0, labels.length - 1),
-    keywords: [...new Set(paths.length > 0 ? paths.map(lastOf) : textItems(xmp, DUBLIN_CORE, "subject"))],
+    keywords: [...new Set(paths.length > 0 ? paths.filter((path) => !OWN_TAGS.test(path)).map(lastOf) : textItems(xmp, DUBLIN_CORE, "subject"))],
     variants: 0,
     develop: async (photo) => {
       if (isOldLayout || readable.length < steps.length) return { edit: null, features: [], unknown: [], unreadable: true };

@@ -53,6 +53,14 @@ describe("the edit", () => {
     });
   });
 
+  it.each([
+    ["270", "0", ["rotation"]],
+    ["0", "90", ["rotation"]],
+    ["270", "270", []],
+  ])("tells of a turn away from the camera's own: %s° to %s°", async (camera, hand, features) => {
+    expect(await read({ defaults: { Rotation: camera }, set: { Rotation: hand } }).develop(PHOTO)).toMatchObject({ edit: null, features });
+  });
+
   it("leaves a crop, a turn and layers out, telling of them", async () => {
     const sidecar = read({ set: { Crop: "2087;1690;3868;3158", Rotation: "90" }, layers: 2 });
     expect(await sidecar.develop(PHOTO)).toMatchObject({ edit: null, features: ["crop", "layers", "rotation"] });

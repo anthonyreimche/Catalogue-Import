@@ -68,6 +68,13 @@ export async function developFrom(text: string, photo: DevelopedPhoto): Promise<
   const found = new Set(featuresIn(text, settings));
   if (Object.keys(settings).length < Object.keys(written).length) found.add("autoTone");
 
+  // A catalogue doesn't write these two when they are at 0, which isn't where a
+  // RAW starts. It writes the radius of every photo.
+  if (photo.raw && settings.SharpenRadius !== undefined) {
+    settings.Sharpness ??= 0;
+    settings.ColorNoiseReduction ??= 0;
+  }
+
   // The mapping leaves out Auto and the presets of a white balance, which in a
   // preset are another photo's. Here they are this photo's own.
   if (settings.WhiteBalance !== undefined && settings.WhiteBalance !== "As Shot") settings.WhiteBalance = "Custom";

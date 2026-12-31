@@ -82,6 +82,12 @@ describe("a catalogue's collections", () => {
     expect(leftOut).toMatchObject({ smartCollections: 1, otherCollections: 1 });
   });
 
+  it("don't count the quick collection every catalogue has while it is empty", async () => {
+    const tables = smallLibrary();
+    tables.AgLibraryCollectionImage!.pop();
+    expect((await read(tables)).leftOut.otherCollections).toBe(0);
+  });
+
   it("survive a set that contains itself", async () => {
     const tables = smallLibrary();
     tables.AgLibraryCollection![0].parent = 71;

@@ -34,6 +34,10 @@ describe("develop settings from the catalogue", () => {
     expect((await from("Exposure2012 = 0, Sharpness = 40", JPEG)).edit).toMatchObject({ sharpening: 40 });
   });
 
+  it("are no edit for the sharpening an older catalogue starts a RAW at, which is Safelight's too", async () => {
+    expect((await from(UNTOUCHED.replace("Sharpness = 40", "Sharpness = 25"))).edit).toBeNull();
+  });
+
   it("take the photo's own white balance unless it is as shot", async () => {
     for (const mode of ["Custom", "Auto", "Daylight"]) {
       const { edit } = await from(`WhiteBalance = "${mode}", Temperature = 6100, Tint = -4, Exposure2012 = 0`);
@@ -46,6 +50,13 @@ describe("develop settings from the catalogue", () => {
     const { edit, features } = await from("Exposure2012 = -999999, Contrast2012 = 20, Highlights2012 = -999999");
     expect(edit).toEqual({ contrast: 20 });
     expect(features).toEqual(["autoTone"]);
+  });
+
+  it("take sharpening and colour noise reduction as off where a RAW's settings don't list them", async () => {
+    const without = (name: string) => UNTOUCHED.replace(new RegExp(`${name} = \\d+, `), "");
+    expect((await from(without("Sharpness"))).edit).toEqual({ sharpening: 0 });
+    expect((await from(without("ColorNoiseReduction"))).edit).toEqual({ colorNR: 0 });
+    expect((await from(without("ColorNoiseReduction"), JPEG)).edit).not.toHaveProperty("colorNR");
   });
 
   it("place the crop on the photo as it is shown", async () => {
@@ -78,6 +89,10 @@ describe("develop settings from the catalogue", () => {
     ["pointColour", `PointColors = { { SrcHue = 1 } }`],
     ["lensBlur", "LensBlur = { Active = true, Amount = 40 }"],
     ["hdr", "HDREditMode = 1"],
+    ["noiseReduction", `FilterList = { Filters = { { FilterID = 1, Title = "$$$/CRaw/Filter/Title/Denoise=Denoise" } } }`],
+    ["otherTools", `FilterList = { Filters = { { FilterID = 2, Title = "$$$/CRaw/Filter/Title/Other=Other" } } }`],
+    ["otherTools", `RedEyeInfo = { "center_x = 0.5" }`],
+    ["effects", "Glow = 30, GlowRange = 50"],
     ["relativeWhiteBalance", "IncrementalTemperature = 14"],
     ["olderProcess", `ProcessVersion = "5.7", FillLight = 20`],
   ])("say when they hold %s, which can't come across: %s", async (feature, body) => {
@@ -89,6 +104,13 @@ describe("develop settings from the catalogue", () => {
       `${UNTOUCHED}, MaskGroupBasedCorrections = { }, RetouchAreas = {}, LensBlur = { Active = false }, PointColors = {}, GrayMixerRed = 12, HDREditMode = 0`,
     );
     expect(features).toEqual([]);
+  });
+
+  it("know what a current catalogue writes for every photo", async () => {
+    const { features, unknown } = await from(
+      `${UNTOUCHED}, AILook = {  }, AllowFilters = 1, CompatibleVersion = 285212672, CurveRefineSaturation = 100, EnableDistractionRemoval = true, FilterList = {  }, Glow = 0, GlowRange = 50, GlowSpread = 50, HDRMaxValue = 2.3, MissingCameraProfile = "Camera PROVIA/Standard", RedEyeInfo = {  }, UprightDependentDigest = "F717"`,
+    );
+    expect({ features, unknown }).toEqual({ features: [], unknown: [] });
   });
 
   it("name the settings this doesn't know, for the report", async () => {

@@ -133,17 +133,22 @@ function readCollections(db: ReadOnlyDatabase, photos: CataloguePhoto[], leftOut
   ) as CollectionRow[];
   const byId = new Map(rows.map((row) => [row.id, row]));
   const found = new Map<Value, CatalogueCollection>();
+  const others = new Set<Value>();
   for (const row of rows) {
     const name = nameWithSets(row, byId);
     if (row.kind === SMART_COLLECTION) leftOut.smartCollections++;
     else if (row.kind === COLLECTION && Number(row.system) === 0 && name !== "") found.set(row.id, { name, photos: [] });
-    else if (row.kind !== COLLECTION_SET) leftOut.otherCollections++;
+    else if (row.kind !== COLLECTION_SET) others.add(row.id);
   }
   const known = new Set(photos.map((p) => p.id));
+  // Every catalogue has a quick collection, which mostly holds nothing.
+  const inUse = new Set<Value>();
   for (const { collection, image } of db.rows<"collection" | "image">("SELECT collection, image FROM AgLibraryCollectionImage ORDER BY rowid")) {
+    if (others.has(collection)) inUse.add(collection);
     const photo = idOf(image);
     if (photo !== null && known.has(photo)) found.get(collection)?.photos.push(photo);
   }
+  leftOut.otherCollections = inUse.size;
   return [...found.values()];
 }
 

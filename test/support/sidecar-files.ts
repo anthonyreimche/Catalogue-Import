@@ -98,6 +98,7 @@ export interface MadeVariant {
   layers?: number;
 }
 
+/** The program fills the file's end with zero bytes. */
 export function captureOneCos(...variants: MadeVariant[]): string {
   const layer = `<LD><LA>${entries({ Name: "Sky", Exposure: "-1" })}</LA></LD>`;
   return `<?xml version="1.0"?>
@@ -106,5 +107,6 @@ export function captureOneCos(...variants: MadeVariant[]): string {
   ${variants
     .map(({ metadata = {}, defaults = {}, set = {}, layers = 0 }) => `<VAR>${entries({ UUID: "43C0DD50" })}<MD>${entries(metadata)}</MD><DL>${entries(defaults)}</DL><AL>${entries(set)}</AL>${layers > 0 ? `<LDS>${layer.repeat(layers)}</LDS>` : ""}</VAR>`)
     .join("\n")}
-</IMG>`;
+</IMG>
+${"\0".repeat(7)}`;
 }

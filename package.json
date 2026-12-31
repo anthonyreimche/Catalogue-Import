@@ -1,7 +1,7 @@
 {
   "name": "safelight-catalogue-import",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Catalogue Import extension for Safelight: ratings, flags, labels, keywords, collections and develop settings from a Lightroom catalogue (.lrcat), and what maps from Capture One session settings (.cos) and darktable sidecars (.xmp).",
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "3.55.0-build1",
-    "safelight-lightroom-importer": "https://github.com/anthonyreimche/3rd-Party-Preset-Tools/archive/23d25e6834c57c38dcaf5d0b10f30a03186d5d1c.tar.gz"
+    "safelight-lightroom-importer": "https://github.com/anthonyreimche/3rd-Party-Preset-Tools/archive/3425378582ffdb833a9a9933c23f7099a36d2dcc.tar.gz"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

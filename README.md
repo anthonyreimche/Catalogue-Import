@@ -6,7 +6,7 @@ Brings your work across for the photos in the folder you have open, from
 - Capture One settings (.cos) in a session: ratings, colour labels, keywords, and the adjustments that mean the same in Safelight,
 - darktable sidecars (.xmp): ratings, rejects, colour labels, keywords, and the steps of the history that do the same in Safelight.
 
-**So far this has only been tested on catalogues and sidecars made for testing, not on real ones.** The tests build them in the layouts that open source readers and published files show. Look over the preview before you import, try a small folder first, and see [Help with a real catalogue](#help-with-a-real-catalogue).
+**It has been checked with real files, but not many of each kind:** catalogues of versions 5, 6, 9 and 15, nearly 200 darktable sidecars, and two Capture One settings files, all published by others for testing. Look over the preview before you import, try a small folder first, and see [Help with a real catalogue](#help-with-a-real-catalogue).
 
 ## Import a catalogue
 
@@ -35,7 +35,7 @@ If a folder has moved since, or its drive has another letter, press **Locate…*
 
 ## What doesn't come from a catalogue
 
-Virtual copies, videos, smart collections, print, book and other special collections, history and snapshots. Of the develop settings: masks, spot removal, perspective and lens corrections, the parametric curve, camera calibration, black and white mix, camera and creative profiles, point colour, lens blur, HDR editing, the tone sliders of process versions before 2012, and white balance set on a JPEG. The preview counts the photos that use each. A crop drawn over a perspective correction, or on a mirrored photo, is left out too, since it could land in the wrong place.
+Virtual copies, videos, smart collections, print, book and other special collections, history and snapshots. Of the develop settings: masks, spot removal, perspective and lens corrections, the parametric curve, camera calibration, black and white mix, camera and creative profiles, point colour, lens blur, AI noise reduction, HDR editing, the tone sliders of process versions before 2012, and white balance set on a JPEG. The preview counts the photos that use each. A crop drawn over a perspective correction, or on a mirrored photo, is left out too, since it could land in the wrong place.
 
 ## What comes across from sidecars
 
@@ -46,7 +46,7 @@ The two programs' sliders don't mean what Safelight's do, so only what does the 
 | Rating | Yes | Yes. A photo the program gave one star when it was imported has one star here too |
 | Rejected | | Yes, as the reject flag |
 | Colour label | Red, yellow, green, blue and purple. Orange and pink have no counterpart | Yes, the first of a photo's labels |
-| Keywords | Yes | Yes, without the ones above them in the tree |
+| Keywords | Yes | Yes, without the ones above them in the tree, and without the tags the program sets for itself |
 | Exposure | Yes | Yes, see below |
 | Curves | RGB, red, green and blue | |
 | Black and white | Yes, as saturation −100, without its colour mix | |
@@ -89,7 +89,7 @@ npm install
 npm run check    # typecheck, build, then test
 ```
 
-Needs Safelight 3.3.1 (`api.files.readRange`). Install **Developer Tools** from the Extensions store to load it from this folder; Safelight reads `dist/`, which holds the extension, its worker and SQLite.
+Needs Safelight 3.4.0 (`api.files.readRange`). Install **Developer Tools** from the Extensions store to load it from this folder; Safelight reads `dist/`, which holds the extension, its worker and SQLite.
 
 - `src/catalogue/` reads a catalogue: the copy, the layout check, the queries. `layout.ts` lists every table and column it needs.
 - `src/develop/` turns one photo's stored settings into Safelight's.

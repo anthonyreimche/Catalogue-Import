@@ -42,6 +42,12 @@ describe("what a darktable sidecar says of a photo", () => {
     expect(read({ labels: [2, 0, 4] })).toMatchObject({ label: "green", moreLabels: 2 });
   });
 
+  it("isn't the tags the program sets for itself", () => {
+    const hierarchy = ["darktable|exported", "darktable|format|cr2", "Folk"];
+    expect(read({ hierarchy, subjects: ["Folk", "cr2", "darktable", "exported", "format"] }).keywords).toEqual(["Folk"]);
+    expect(read({ hierarchy: hierarchy.slice(0, 2), subjects: ["darktable", "exported"] }).keywords).toEqual([]);
+  });
+
   it("is its plain keywords when it has no tree", () => {
     expect(read({ subjects: ["beach", "beach", "sun"] }).keywords).toEqual(["beach", "sun"]);
   });
@@ -114,7 +120,7 @@ describe("the history", () => {
     expect(await develop(steps)).toMatchObject({ features: ["spots", "lens", "toneRegions", "localContrast", "otherTools", "colourBalance"], unknown: ["fancynewtool"] });
   });
 
-  it("tells of a white balance and a colour calibration set by hand, not of the camera's own", async () => {
+  it("tells of a white balance and a colour calibration set by hand, not of where they start", async () => {
     const balance = (preset: number) => ({ operation: "temperature", version: 5, params: struct(2, 1, 1.5, 1, int(preset), int(0)) });
     const calibration = (illuminant: number, red = 1) => {
       const row = (at: number, value: number) => [0, 1, 2, 3].map((i) => (i === at ? value : 0));
@@ -124,7 +130,9 @@ describe("the history", () => {
     expect((await develop([balance(0), calibration(10)])).features).toEqual([]);
     expect((await develop([balance(3), calibration(10)])).features).toEqual([]);
     expect((await develop([balance(2)])).features).toEqual(["whiteBalance"]);
-    expect((await develop([calibration(2)])).features).toEqual(["channelMixer"]);
+    for (const start of [2, 6, 7, 11]) expect((await develop([calibration(start)])).features, `illuminant ${start}`).toEqual([]);
+    expect((await develop([calibration(2), calibration(6)])).features).toEqual(["channelMixer"]);
+    expect((await develop([calibration(4)])).features).toEqual(["channelMixer"]);
     expect((await develop([calibration(10, 1.2)])).features).toEqual(["channelMixer"]);
   });
 
@@ -148,6 +156,19 @@ describe("the crop", () => {
     const { edit, features } = await develop([{ operation: "flip", params: flip(5) }, { operation: "crop", params: crop(0, 0, 0.25, 1) }]);
     expect(edit).toEqual({ crop: { x: 0, y: 0.75, width: 1, height: 0.25 } });
     expect(features).toEqual(["orientation"]);
+  });
+
+  it("is placed on a photo whose file gives its orientation as 0, which is none", async () => {
+    const steps = [{ operation: "crop", params: crop(0.1, 0.2, 0.9, 0.8) }];
+    const unturned = await develop(steps, { exifOrientation: 0 });
+    expect(unturned).toMatchObject({ edit: { crop: { x: expect.closeTo(0.1), y: expect.closeTo(0.2) } }, features: [] });
+    const turned = [{ operation: "ashift", params: rotation(2) }, ...steps];
+    expect(await develop(turned, { exifOrientation: 0, raw: false })).toMatchObject({ edit: { straighten: 2, crop: expect.anything() }, features: [] });
+  });
+
+  it("is left out on a straightened RAW whose file does, since its shape isn't sure", async () => {
+    const steps = [{ operation: "ashift", params: rotation(2) }, { operation: "crop", params: crop(0.1, 0.2, 0.9, 0.8) }];
+    expect(await develop(steps, { exifOrientation: 0 })).toMatchObject({ edit: { straighten: 2 }, features: ["crop"] });
   });
 
   it.each([

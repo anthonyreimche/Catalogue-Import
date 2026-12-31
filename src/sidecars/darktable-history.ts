@@ -164,8 +164,9 @@ async function rotationOf({ version, params }: Step): Promise<Rotation> {
   };
 }
 
-/** Degrees clockwise by EXIF's orientation; a mirrored one is missing. */
-const TURN_BY_EXIF: Readonly<Record<number, number>> = { 1: 0, 6: 90, 3: 180, 8: 270 };
+/** Degrees clockwise by EXIF's orientation, NaN for a mirrored one. Some files
+ *  give 0, which means nothing: such a photo is shown as it is stored. */
+const TURN_BY_EXIF: Readonly<Record<number, number>> = { 1: 0, 2: Number.NaN, 3: 180, 4: Number.NaN, 5: Number.NaN, 6: 90, 7: Number.NaN, 8: 270 };
 /** The same by dt_image_orientation_t. */
 const TURN_BY_FLIP: Readonly<Record<number, number>> = { 0: 0, 5: 90, 3: 180, 6: 270 };
 const BY_THE_CAMERA = -1;
@@ -207,15 +208,19 @@ async function changesWhiteBalance(steps: readonly Step[], { version, params }: 
   return !isAsShot(version, (await fieldsOf(params)).int(16));
 }
 
-/** Colour calibration that only adapts the white the camera measured. */
-async function changesColours({ params }: Step): Promise<boolean> {
+/** The illuminants colour calibration can start at: the pipeline's, the
+ *  camera's or the white balance module's, or the daylight, black body or
+ *  custom one it found nearest to the camera's. */
+const STARTING_ILLUMINANTS = new Set([0, 2, 6, 7, 10, 11]);
+
+/** Whether colour calibration does more than adapt the white it started at. */
+async function changesColours(steps: readonly Step[], { params }: Step): Promise<boolean> {
   const fields = await fieldsOf(params);
   const ILLUMINANT = 120;
-  const AS_SHOT = 10;
   const [RED, GREEN, BLUE] = [0, 16, 32];
   const channels = Array.from({ length: 6 }, (_, row) => row * 16).flatMap((row) => [row, row + 4, row + 8]);
   const isMixed = channels.some((at) => fields.float(at) !== (at === RED || at === GREEN + 4 || at === BLUE + 8 ? 1 : 0));
-  return isMixed || fields.int(ILLUMINANT) !== AS_SHOT;
+  return isMixed || params !== steps[0].params || !STARTING_ILLUMINANTS.has(fields.int(ILLUMINANT));
 }
 
 /** The edit after `steps`, oldest first. */
@@ -241,7 +246,7 @@ export async function developHistory(steps: readonly Step[], photo: DevelopedPho
     const rotations = active("ashift");
     const flips = active("flip");
 
-    const byCamera = photo.exifOrientation === undefined ? photo.rotation : (TURN_BY_EXIF[photo.exifOrientation] ?? Number.NaN);
+    const byCamera = photo.exifOrientation === undefined ? photo.rotation : (TURN_BY_EXIF[photo.exifOrientation] ?? 0);
     const isOff = byModule.has("flip") && flips.length === 0;
     const byHand = isOff ? 0 : flips.length === 1 ? await handTurn(last(flips[0])) : null;
     const shownTurn = byHand ?? byCamera;
@@ -263,7 +268,9 @@ export async function developHistory(steps: readonly Step[], photo: DevelopedPho
     const kept = rotation?.box ?? WHOLE;
     if (!isCropped && (degrees === 0 || isWhole(kept))) return placed;
     const blended = crops.length > 1 || (crops.length === 1 && (await isBlended(last(crops[0]))));
-    if (blended || isWarped || !canStraighten || (degrees !== 0 && !(photo.aspect > 0))) {
+    // Safelight can have a RAW without an orientation the wrong way round.
+    const isShapeSure = photo.aspect > 0 && !(photo.raw && photo.exifOrientation === 0);
+    if (blended || isWarped || !canStraighten || (degrees !== 0 && !isShapeSure)) {
       found.add("crop");
       return placed;
     }
@@ -302,7 +309,7 @@ export async function developHistory(steps: readonly Step[], photo: DevelopedPho
     if (hundredths(stops) !== 0) edit.exposure = Math.min(5, Math.max(-5, hundredths(stops)));
 
     for (const made of active("temperature")) if (await changesWhiteBalance(made, last(made))) found.add("whiteBalance");
-    for (const made of active("channelmixerrgb")) if (await changesColours(last(made))) found.add("channelMixer");
+    for (const made of active("channelmixerrgb")) if (await changesColours(made, last(made))) found.add("channelMixer");
 
     Object.assign(edit, await placement());
   } catch (error) {

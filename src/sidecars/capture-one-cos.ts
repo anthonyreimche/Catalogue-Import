@@ -35,6 +35,9 @@ export function readCaptureOneSidecar(text: string): Omit<Sidecar, "version"> | 
   const set = entriesOf(first, "AL");
   const metadata = new Map([...set].filter(([key]) => METADATA.test(key)));
   for (const [key, value] of entriesOf(first, "MD")) metadata.set(key, value);
+  // The turn is written in full, so it is one by hand where it isn't the camera's.
+  const turn = set.get("Rotation");
+  const isTurned = turn !== undefined && Number(turn) !== Number(entriesOf(first, "DL").get("Rotation") ?? 0);
   const rating = Number(metadata.get("Basic_Rating") ?? metadata.get("Rating") ?? 0);
   const tag = Number(metadata.get("Color_tag_index") ?? 0);
 
@@ -47,8 +50,9 @@ export function readCaptureOneSidecar(text: string): Omit<Sidecar, "version"> | 
     keywords: keywordsIn(metadata.get("Content_Keywords") ?? ""),
     variants: versions.length - 1,
     develop: async ({ raw }) => {
-      const { params, leftOut, unknown } = mapSettings(new Map([...set].filter(([key]) => !METADATA.test(key))));
+      const { params, leftOut, unknown } = mapSettings(new Map([...set].filter(([key]) => key !== "Rotation" && !METADATA.test(key))));
       const found = new Set<Feature>(leftOut.map(({ control }) => control));
+      if (isTurned) found.add("rotation");
       if (first.querySelector("LD")) found.add("layers");
       return { edit: changesIn(params, raw), features: inOrder(found), unknown, unreadable: false };
     },

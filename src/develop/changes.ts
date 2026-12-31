@@ -42,7 +42,8 @@ type Amount = keyof typeof NEUTRAL;
 const isAmount = (key: string): key is Amount => key in NEUTRAL;
 
 /** What the catalogue starts these at, so a value nobody set: a RAW is
- *  sharpened and its colour noise reduced, any other file is left alone. */
+ *  sharpened and its colour noise reduced, any other file is left alone. Older
+ *  catalogues start a RAW's sharpening at 25, where Safelight does too. */
 const CATALOGUE_DEFAULTS = {
   raw: { sharpening: 40, colorNR: 25 },
   rendered: { sharpening: 0, colorNR: 0 },
@@ -55,7 +56,7 @@ const isPlain = ({ sat, luma }: ColorGradingRange) => sat === 0 && luma === 0;
 function isChange<K extends keyof DevelopParams>(key: K, params: Edit, raw: boolean): boolean {
   if (isAmount(key)) {
     const defaults: Partial<Record<Amount, number>> = raw ? CATALOGUE_DEFAULTS.raw : CATALOGUE_DEFAULTS.rendered;
-    return params[key] !== (defaults[key] ?? NEUTRAL[key]);
+    return params[key] !== NEUTRAL[key] && params[key] !== defaults[key];
   }
   const { hsl, toneCurve, colorGrading, vignette, grain } = params;
   switch (key) {

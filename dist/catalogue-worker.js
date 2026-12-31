@@ -41,7 +41,7 @@ async function I(e = {}) {
 	function p() {
 		if (!x?.buffer?.resizable) {
 			var e = T.buffer;
-			x = new Int8Array(e), rt = new Int16Array(e), R = new Uint8Array(e), K = new Int32Array(e), q = new Uint32Array(e), dn = new Float32Array(e), er = new Float64Array(e), J = new BigInt64Array(e);
+			x = new Int8Array(e), it = new Int16Array(e), R = new Uint8Array(e), G = new Int32Array(e), K = new Uint32Array(e), er = new Float32Array(e), tr = new Float64Array(e), q = new BigInt64Array(e);
 		}
 	}
 	function m(e) {
@@ -131,7 +131,7 @@ async function I(e = {}) {
 	}, D = (e) => (D = (e) => (crypto.getRandomValues(e), 0))(e), O = {
 		resolve: (...e) => {
 			for (var n = "", r = !1, i = e.length - 1; i >= -1 && !r; i--) {
-				var a = i >= 0 ? e[i] : G.cwd();
+				var a = i >= 0 ? e[i] : W.cwd();
 				if (typeof a != "string") throw TypeError("Arguments to path.resolve must be strings");
 				if (!a) return "";
 				n = a + "/" + n, r = E.isAbs(a);
@@ -204,12 +204,12 @@ async function I(e = {}) {
 				input: [],
 				output: [],
 				ops: n
-			}, G.registerDevice(e, L.stream_ops);
+			}, W.registerDevice(e, L.stream_ops);
 		},
 		stream_ops: {
 			open(e) {
 				var n = L.ttys[e.node.rdev];
-				if (!n) throw new G.ErrnoError(43);
+				if (!n) throw new W.ErrnoError(43);
 				e.tty = n, e.seekable = !1;
 			},
 			close(e) {
@@ -219,25 +219,25 @@ async function I(e = {}) {
 				e.tty.ops.fsync(e.tty);
 			},
 			read(e, n, r, i, a) {
-				if (!e.tty || !e.tty.ops.get_char) throw new G.ErrnoError(60);
+				if (!e.tty || !e.tty.ops.get_char) throw new W.ErrnoError(60);
 				for (var o = 0, s = 0; s < i; s++) {
 					var c;
 					try {
 						c = e.tty.ops.get_char(e.tty);
 					} catch {
-						throw new G.ErrnoError(29);
+						throw new W.ErrnoError(29);
 					}
-					if (c === void 0 && !o) throw new G.ErrnoError(6);
+					if (c === void 0 && !o) throw new W.ErrnoError(6);
 					if (c == null || (o++, n[r + s] = c, c === 10)) break;
 				}
 				return o && (e.node.atime = Date.now()), o;
 			},
 			write(e, n, r, i, a) {
-				if (!e.tty || !e.tty.ops.put_char) throw new G.ErrnoError(60);
+				if (!e.tty || !e.tty.ops.put_char) throw new W.ErrnoError(60);
 				try {
 					for (var o = 0; o < i; o++) e.tty.ops.put_char(e.tty, n[r + o]);
 				} catch {
-					throw new G.ErrnoError(29);
+					throw new W.ErrnoError(29);
 				}
 				return i && (e.node.mtime = e.node.ctime = Date.now()), o;
 			}
@@ -311,7 +311,7 @@ async function I(e = {}) {
 		}
 	}, R, z = (e, n) => Math.ceil(e / n) * n, B = (e) => {
 		e = z(e, 65536);
-		var n = nr(65536, e);
+		var n = rr(65536, e);
 		return n && ((e, n) => R.fill(0, e, e + n))(n, e), n;
 	}, V = {
 		ops_table: null,
@@ -319,7 +319,7 @@ async function I(e = {}) {
 			return V.createNode(null, "/", 16895, 0);
 		},
 		createNode(e, n, r, i = void 0) {
-			if (G.isBlkdev(r) || G.isFIFO(r)) throw new G.ErrnoError(63);
+			if (W.isBlkdev(r) || W.isFIFO(r)) throw new W.ErrnoError(63);
 			V.ops_table ||= {
 				dir: {
 					node: {
@@ -361,11 +361,11 @@ async function I(e = {}) {
 						getattr: V.node_ops.getattr,
 						setattr: V.node_ops.setattr
 					},
-					stream: G.chrdev_stream_ops
+					stream: W.chrdev_stream_ops
 				}
 			};
-			var a = G.createNode(e, n, r, i);
-			return G.isDir(a.mode) ? (a.node_ops = V.ops_table.dir.node, a.stream_ops = V.ops_table.dir.stream, a.contents = {}) : G.isFile(a.mode) ? (a.node_ops = V.ops_table.file.node, a.stream_ops = V.ops_table.file.stream, a.usedBytes = 0, a.contents = V.emptyFileContents ??= /* @__PURE__ */ new Uint8Array()) : G.isLink(a.mode) ? (a.node_ops = V.ops_table.link.node, a.stream_ops = V.ops_table.link.stream) : G.isChrdev(a.mode) && (a.node_ops = V.ops_table.chrdev.node, a.stream_ops = V.ops_table.chrdev.stream), a.atime = a.mtime = a.ctime = Date.now(), e && (e.contents[n] = a, e.atime = e.mtime = e.ctime = a.atime), a;
+			var a = W.createNode(e, n, r, i);
+			return W.isDir(a.mode) ? (a.node_ops = V.ops_table.dir.node, a.stream_ops = V.ops_table.dir.stream, a.contents = {}) : W.isFile(a.mode) ? (a.node_ops = V.ops_table.file.node, a.stream_ops = V.ops_table.file.stream, a.usedBytes = 0, a.contents = V.emptyFileContents ??= /* @__PURE__ */ new Uint8Array()) : W.isLink(a.mode) ? (a.node_ops = V.ops_table.link.node, a.stream_ops = V.ops_table.link.stream) : W.isChrdev(a.mode) && (a.node_ops = V.ops_table.chrdev.node, a.stream_ops = V.ops_table.chrdev.stream), a.atime = a.mtime = a.ctime = Date.now(), e && (e.contents[n] = a, e.atime = e.mtime = e.ctime = a.atime), a;
 		},
 		getFileDataAsTypedArray(e) {
 			return e.contents.subarray(0, e.usedBytes);
@@ -387,7 +387,7 @@ async function I(e = {}) {
 		node_ops: {
 			getattr(e) {
 				var n = {};
-				return n.dev = G.isChrdev(e.mode) ? e.id : 1, n.ino = e.id, n.mode = e.mode, n.nlink = 1, n.uid = 0, n.gid = 0, n.rdev = e.rdev, n.size = G.isDir(e.mode) ? 4096 : G.isFile(e.mode) ? e.usedBytes : G.isLink(e.mode) ? e.link.length : 0, n.atime = new Date(e.atime), n.mtime = new Date(e.mtime), n.ctime = new Date(e.ctime), n.blksize = 4096, n.blocks = Math.ceil(n.size / n.blksize), n;
+				return n.dev = W.isChrdev(e.mode) ? e.id : 1, n.ino = e.id, n.mode = e.mode, n.nlink = 1, n.uid = 0, n.gid = 0, n.rdev = e.rdev, n.size = W.isDir(e.mode) ? 4096 : W.isFile(e.mode) ? e.usedBytes : W.isLink(e.mode) ? e.link.length : 0, n.atime = new Date(e.atime), n.mtime = new Date(e.mtime), n.ctime = new Date(e.ctime), n.blksize = 4096, n.blocks = Math.ceil(n.size / n.blksize), n;
 			},
 			setattr(e, n) {
 				for (let r of [
@@ -399,7 +399,7 @@ async function I(e = {}) {
 				n.size !== void 0 && V.resizeFileStorage(e, n.size);
 			},
 			lookup(e, n) {
-				throw V.doesNotExistError || (V.doesNotExistError = new G.ErrnoError(44), V.doesNotExistError.stack = "<generic error, no stack>"), V.doesNotExistError;
+				throw V.doesNotExistError || (V.doesNotExistError = new W.ErrnoError(44), V.doesNotExistError.stack = "<generic error, no stack>"), V.doesNotExistError;
 			},
 			mknod(e, n, r, i = void 0) {
 				return V.createNode(e, n, r, i);
@@ -407,16 +407,16 @@ async function I(e = {}) {
 			rename(e, n, r) {
 				var i;
 				try {
-					i = G.lookupNode(n, r);
+					i = W.lookupNode(n, r);
 				} catch {}
-				if (i && G.isDir(e.mode)) for (var a in i.contents) throw new G.ErrnoError(55);
+				if (i && W.isDir(e.mode)) for (var a in i.contents) throw new W.ErrnoError(55);
 				delete e.parent.contents[e.name], n.contents[r] = e, e.name = r, n.ctime = n.mtime = e.parent.ctime = e.parent.mtime = Date.now();
 			},
 			unlink(e, n) {
 				delete e.contents[n], e.ctime = e.mtime = Date.now();
 			},
 			rmdir(e, n) {
-				for (var r in G.lookupNode(e, n).contents) throw new G.ErrnoError(55);
+				for (var r in W.lookupNode(e, n).contents) throw new W.ErrnoError(55);
 				delete e.contents[n], e.ctime = e.mtime = Date.now();
 			},
 			readdir(e) {
@@ -431,7 +431,7 @@ async function I(e = {}) {
 				return i.link = r, i;
 			},
 			readlink(e) {
-				if (!G.isLink(e.mode)) throw new G.ErrnoError(28);
+				if (!W.isLink(e.mode)) throw new W.ErrnoError(28);
 				return e.link;
 			}
 		},
@@ -449,15 +449,15 @@ async function I(e = {}) {
 			},
 			llseek(e, n, r) {
 				var i = n;
-				if (r === 1 ? i += e.position : r === 2 && G.isFile(e.node.mode) && (i += e.node.usedBytes), i < 0) throw new G.ErrnoError(28);
+				if (r === 1 ? i += e.position : r === 2 && W.isFile(e.node.mode) && (i += e.node.usedBytes), i < 0) throw new W.ErrnoError(28);
 				return i;
 			},
 			mmap(e, n, r, i, a) {
-				if (!G.isFile(e.node.mode)) throw new G.ErrnoError(43);
+				if (!W.isFile(e.node.mode)) throw new W.ErrnoError(43);
 				var o, s, c = e.node.contents;
 				if (!(a & 2) && c.buffer === x.buffer) s = !1, o = c.byteOffset;
 				else {
-					if (s = !0, !(o = B(n))) throw new G.ErrnoError(48);
+					if (s = !0, !(o = B(n))) throw new W.ErrnoError(48);
 					c && ((r > 0 || r + n < c.length) && (c = c.subarray ? c.subarray(r, r + n) : Array.prototype.slice.call(c, r, r + n)), x.set(c, o));
 				}
 				return {
@@ -481,32 +481,32 @@ async function I(e = {}) {
 		}[e];
 		if (n === void 0) throw Error(`Unknown file open mode: ${e}`);
 		return n;
-	}, U = (e) => (typeof e == "string" && (e = F(e, !0)), e.subarray || (e = new Uint8Array(e)), e), W = (e, n) => {
+	}, te = (e) => (typeof e == "string" && (e = F(e, !0)), e.subarray || (e = new Uint8Array(e)), e), U = (e, n) => {
 		var r = 0;
 		return e && (r |= 365), n && (r |= 146), r;
-	}, te = async (e) => {
+	}, ne = async (e) => {
 		var n = await s(e);
 		return new Uint8Array(n);
-	}, ne = (...e) => G.createDataFile(...e), re = null, ie = async () => re, ae = 0, oe = null, se = (e) => {
-		ae--, n.monitorRunDependencies?.(ae), ae || oe();
-	}, ce = (e) => {
-		ae || (re = new Promise((e) => oe = e)), ae++, n.monitorRunDependencies?.(ae);
-	}, le = [], ue = async (e, n) => {
+	}, re = (...e) => W.createDataFile(...e), ie = null, ae = async () => ie, oe = 0, se = null, ce = (e) => {
+		oe--, n.monitorRunDependencies?.(oe), oe || se();
+	}, le = (e) => {
+		oe || (ie = new Promise((e) => se = e)), oe++, n.monitorRunDependencies?.(oe);
+	}, ue = [], de = async (e, n) => {
 		typeof Browser < "u" && Browser.init();
-		for (var r of le) if (r.canHandle(n)) return r.handle(e, n);
+		for (var r of ue) if (r.canHandle(n)) return r.handle(e, n);
 		return e;
-	}, de = async (e, n, r, i, a, o, s, c) => {
+	}, et = async (e, n, r, i, a, o, s, c) => {
 		var l = n ? O.resolve(E.join2(e, n)) : e, u = `cp ${l}`;
-		ce(u);
+		le(u);
 		try {
 			var d = r;
-			typeof r == "string" && (d = await te(r)), d = await ue(d, l), c?.(), o || ne(e, n, d, i, a, s);
+			typeof r == "string" && (d = await ne(r)), d = await de(d, l), c?.(), o || re(e, n, d, i, a, s);
 		} finally {
-			se(u);
+			ce(u);
 		}
-	}, et = (e, n, r, i, a, o, s, c, l, u) => {
-		de(e, n, r, i, a, c, l, u).then(o).catch(s);
-	}, G = {
+	}, tt = (e, n, r, i, a, o, s, c, l, u) => {
+		et(e, n, r, i, a, c, l, u).then(o).catch(s);
+	}, W = {
 		root: null,
 		mounts: [],
 		devices: {},
@@ -560,7 +560,7 @@ async function I(e = {}) {
 			writeMode = 146;
 			mounted = null;
 			constructor(e, n, r, i) {
-				e ||= this, this.parent = e, this.mount = e.mount, this.id = G.nextInode++, this.name = n, this.mode = r, this.rdev = i, this.atime = this.mtime = this.ctime = Date.now();
+				e ||= this, this.parent = e, this.mount = e.mount, this.id = W.nextInode++, this.name = n, this.mode = r, this.rdev = i, this.atime = this.mtime = this.ctime = Date.now();
 			}
 			get read() {
 				return (this.mode & this.readMode) === this.readMode;
@@ -575,10 +575,10 @@ async function I(e = {}) {
 				e ? this.mode |= this.writeMode : this.mode &= ~this.writeMode;
 			}
 			get isFolder() {
-				return G.isDir(this.mode);
+				return W.isDir(this.mode);
 			}
 			get isDevice() {
-				return G.isChrdev(this.mode);
+				return W.isChrdev(this.mode);
 			}
 			addListener(e, n = !1) {
 				var r = {
@@ -602,15 +602,15 @@ async function I(e = {}) {
 			}
 		},
 		lookupPath(e, n = {}) {
-			if (!e) throw new G.ErrnoError(44);
-			n.follow_mount ??= !0, E.isAbs(e) || (e = G.cwd() + "/" + e);
+			if (!e) throw new W.ErrnoError(44);
+			n.follow_mount ??= !0, E.isAbs(e) || (e = W.cwd() + "/" + e);
 			e: for (var r = 0; r < 40; r++) {
-				for (var i = e.split("/").filter((e) => !!e), a = G.root, o = "/", s = 0; s < i.length; s++) {
+				for (var i = e.split("/").filter((e) => !!e), a = W.root, o = "/", s = 0; s < i.length; s++) {
 					var c = s === i.length - 1;
 					if (c && n.parent) break;
 					if (i[s] !== ".") {
 						if (i[s] === "..") {
-							if (o = E.dirname(o), G.isRoot(a)) {
+							if (o = E.dirname(o), W.isRoot(a)) {
 								e = o + "/" + i.slice(s + 1).join("/"), r--;
 								continue e;
 							}
@@ -618,13 +618,13 @@ async function I(e = {}) {
 						} else {
 							o = E.join2(o, i[s]);
 							try {
-								a = G.lookupNode(a, i[s]);
+								a = W.lookupNode(a, i[s]);
 							} catch (e) {
 								if (e?.errno === 44 && c && n.noent_okay) return { path: o };
 								throw e;
 							}
-							if (G.isMountpoint(a) && (!c || n.follow_mount) && (a = a.mounted.root), G.isLink(a.mode) && (!c || n.follow)) {
-								if (!a.node_ops.readlink) throw new G.ErrnoError(52);
+							if (W.isMountpoint(a) && (!c || n.follow_mount) && (a = a.mounted.root), W.isLink(a.mode) && (!c || n.follow)) {
+								if (!a.node_ops.readlink) throw new W.ErrnoError(52);
 								var l = a.node_ops.readlink(a);
 								E.isAbs(l) || (l = E.dirname(o) + "/" + l), e = l + "/" + i.slice(s + 1).join("/");
 								continue e;
@@ -637,11 +637,11 @@ async function I(e = {}) {
 					node: a
 				};
 			}
-			throw new G.ErrnoError(32);
+			throw new W.ErrnoError(32);
 		},
 		getPath(e) {
 			for (var n;;) {
-				if (G.isRoot(e)) {
+				if (W.isRoot(e)) {
 					var r = e.mount.mountpoint;
 					return n ? r[r.length - 1] === "/" ? r + n : `${r}/${n}` : r;
 				}
@@ -650,16 +650,16 @@ async function I(e = {}) {
 		},
 		hashName(e, n) {
 			for (var r = 0, i = 0; i < n.length; i++) r = (r << 5) - r + n.charCodeAt(i) | 0;
-			return (e + r >>> 0) % G.nameTable.length;
+			return (e + r >>> 0) % W.nameTable.length;
 		},
 		hashAddNode(e) {
-			var n = G.hashName(e.parent.id, e.name);
-			e.name_next = G.nameTable[n], G.nameTable[n] = e;
+			var n = W.hashName(e.parent.id, e.name);
+			e.name_next = W.nameTable[n], W.nameTable[n] = e;
 		},
 		hashRemoveNode(e) {
-			var n = G.hashName(e.parent.id, e.name);
-			if (G.nameTable[n] === e) G.nameTable[n] = e.name_next;
-			else for (var r = G.nameTable[n]; r;) {
+			var n = W.hashName(e.parent.id, e.name);
+			if (W.nameTable[n] === e) W.nameTable[n] = e.name_next;
+			else for (var r = W.nameTable[n]; r;) {
 				if (r.name_next === e) {
 					r.name_next = e.name_next;
 					break;
@@ -668,20 +668,20 @@ async function I(e = {}) {
 			}
 		},
 		lookupNode(e, n) {
-			var r = G.mayLookup(e);
-			if (r) throw new G.ErrnoError(r);
-			for (var i = G.hashName(e.id, n), a = G.nameTable[i]; a; a = a.name_next) {
+			var r = W.mayLookup(e);
+			if (r) throw new W.ErrnoError(r);
+			for (var i = W.hashName(e.id, n), a = W.nameTable[i]; a; a = a.name_next) {
 				var o = a.name;
 				if (a.parent.id === e.id && o === n) return a;
 			}
-			return G.lookup(e, n);
+			return W.lookup(e, n);
 		},
 		createNode(e, n, r, i = void 0) {
-			var a = new G.FSNode(e, n, r, i);
-			return G.hashAddNode(a), a;
+			var a = new W.FSNode(e, n, r, i);
+			return W.hashAddNode(a), a;
 		},
 		destroyNode(e) {
-			G.hashRemoveNode(e);
+			W.hashRemoveNode(e);
 		},
 		isRoot(e) {
 			return e === e.parent;
@@ -719,88 +719,88 @@ async function I(e = {}) {
 			return e & 512 && (n += "w"), n;
 		},
 		nodePermissions(e, n) {
-			return G.ignorePermissions ? 0 : n.includes("r") && !(e.mode & 292) || n.includes("w") && !(e.mode & 146) || n.includes("x") && !(e.mode & 73) ? 2 : 0;
+			return W.ignorePermissions ? 0 : n.includes("r") && !(e.mode & 292) || n.includes("w") && !(e.mode & 146) || n.includes("x") && !(e.mode & 73) ? 2 : 0;
 		},
 		mayLookup(e) {
-			return G.isDir(e.mode) ? G.nodePermissions(e, "x") || (e.node_ops.lookup ? 0 : 2) : 54;
+			return W.isDir(e.mode) ? W.nodePermissions(e, "x") || (e.node_ops.lookup ? 0 : 2) : 54;
 		},
 		mayCreate(e, n) {
-			if (!G.isDir(e.mode)) return 54;
+			if (!W.isDir(e.mode)) return 54;
 			try {
-				return G.lookupNode(e, n), 20;
+				return W.lookupNode(e, n), 20;
 			} catch {}
-			return G.nodePermissions(e, "wx");
+			return W.nodePermissions(e, "wx");
 		},
 		mayDelete(e, n, r) {
 			var i;
 			try {
-				i = G.lookupNode(e, n);
+				i = W.lookupNode(e, n);
 			} catch (e) {
 				return e.errno;
 			}
-			var a = G.nodePermissions(e, "wx");
+			var a = W.nodePermissions(e, "wx");
 			if (a) return a;
 			if (r) {
-				if (!G.isDir(i.mode)) return 54;
-				if (G.isRoot(i) || G.getPath(i) === G.cwd()) return 10;
-			} else if (G.isDir(i.mode)) return 31;
+				if (!W.isDir(i.mode)) return 54;
+				if (W.isRoot(i) || W.getPath(i) === W.cwd()) return 10;
+			} else if (W.isDir(i.mode)) return 31;
 			return 0;
 		},
 		mayOpen(e, n) {
 			if (!e) return 44;
-			if (G.isLink(e.mode)) return 32;
-			var r = G.flagsToPermissionString(n);
-			return G.isDir(e.mode) && (r !== "r" || n & 576) ? 31 : G.nodePermissions(e, r);
+			if (W.isLink(e.mode)) return 32;
+			var r = W.flagsToPermissionString(n);
+			return W.isDir(e.mode) && (r !== "r" || n & 576) ? 31 : W.nodePermissions(e, r);
 		},
 		checkOpExists(e, n) {
-			if (!e) throw new G.ErrnoError(n);
+			if (!e) throw new W.ErrnoError(n);
 			return e;
 		},
 		MAX_OPEN_FDS: 4096,
 		nextfd() {
-			for (var e = 0; e <= G.MAX_OPEN_FDS; e++) if (!G.streams[e]) return e;
-			throw new G.ErrnoError(33);
+			for (var e = 0; e <= W.MAX_OPEN_FDS; e++) if (!W.streams[e]) return e;
+			throw new W.ErrnoError(33);
 		},
 		getStreamChecked(e) {
-			var n = G.getStream(e);
-			if (!n) throw new G.ErrnoError(8);
+			var n = W.getStream(e);
+			if (!n) throw new W.ErrnoError(8);
 			return n;
 		},
-		getStream: (e) => G.streams[e],
+		getStream: (e) => W.streams[e],
 		createStream(e, n = -1) {
-			return e = Object.assign(new G.FSStream(), e), n == -1 && (n = G.nextfd()), e.fd = n, G.streams[n] = e, e;
+			return e = Object.assign(new W.FSStream(), e), n == -1 && (n = W.nextfd()), e.fd = n, W.streams[n] = e, e;
 		},
 		closeStream(e) {
-			G.streams[e] = null;
+			W.streams[e] = null;
 		},
 		dupStream(e, n = -1) {
-			var r = G.createStream(e, n);
+			var r = W.createStream(e, n);
 			return r.stream_ops?.dup?.(r), r;
 		},
 		doSetAttr(e, n, r) {
 			var i = e?.stream_ops.setattr, a = i ? e : n;
-			i ??= n.node_ops.setattr, G.checkOpExists(i, 63);
+			i ??= n.node_ops.setattr, W.checkOpExists(i, 63);
 			try {
 				i(a, r);
 			} catch (e) {
-				throw e instanceof RangeError ? new G.ErrnoError(22) : e;
+				throw e instanceof RangeError ? new W.ErrnoError(22) : e;
 			}
 		},
 		chrdev_stream_ops: {
 			open(e) {
-				e.stream_ops = G.getDevice(e.node.rdev).stream_ops, e.stream_ops.open?.(e);
+				e.stream_ops = W.getDevice(e.node.rdev).stream_ops, e.stream_ops.open?.(e);
 			},
 			llseek() {
-				throw new G.ErrnoError(70);
+				throw new W.ErrnoError(70);
 			}
 		},
 		major: (e) => e >> 8,
 		minor: (e) => e & 255,
 		makedev: (e, n) => e << 8 | n,
 		registerDevice(e, n) {
-			G.devices[e] = { stream_ops: n };
+			W.devices[e] = { stream_ops: n };
 		},
-		getDevice: (e) => G.devices[e],
+		getDevice: (e) => W.devices[e],
 		getMounts(e) {
 			for (var n = [], r = [e]; r.length;) {
 				var i = r.pop();
@@ -809,10 +809,10 @@ async function I(e = {}) {
 			return n;
 		},
 		syncfs(e, n) {
-			typeof e == "function" && (n = e, e = !1), G.syncFSRequests++, G.syncFSRequests > 1 && u(`warning: ${G.syncFSRequests} FS.syncfs operations in flight at once, probably just doing extra work`);
-			var r = G.getMounts(G.root.mount), i = 0;
+			typeof e == "function" && (n = e, e = !1), W.syncFSRequests++, W.syncFSRequests > 1 && u(`warning: ${W.syncFSRequests} FS.syncfs operations in flight at once, probably just doing extra work`);
+			var r = W.getMounts(W.root.mount), i = 0;
 			function a(e) {
-				return G.syncFSRequests--, n(e);
+				return W.syncFSRequests--, n(e);
 			}
 			function o(e) {
 				if (e) return o.errored ? void 0 : (o.errored = !0, a(e));
@@ -822,11 +822,11 @@ async function I(e = {}) {
 		},
 		mount(e, n, r) {
 			var i = r === "/", a = !r, o;
-			if (i && G.root) throw new G.ErrnoError(10);
+			if (i && W.root) throw new W.ErrnoError(10);
 			if (!i && !a) {
-				var s = G.lookupPath(r, { follow_mount: !1 });
-				if (r = s.path, o = s.node, G.isMountpoint(o)) throw new G.ErrnoError(10);
-				if (!G.isDir(o.mode)) throw new G.ErrnoError(54);
+				var s = W.lookupPath(r, { follow_mount: !1 });
+				if (r = s.path, o = s.node, W.isMountpoint(o)) throw new W.ErrnoError(10);
+				if (!W.isDir(o.mode)) throw new W.ErrnoError(54);
 			}
 			var c = {
 				type: e,
@@ -834,15 +834,15 @@ async function I(e = {}) {
 				mountpoint: r,
 				mounts: []
 			}, l = e.mount(c);
-			return l.mount = c, c.root = l, i ? G.root = l : o && (o.mounted = c, o.mount && o.mount.mounts.push(c)), l;
+			return l.mount = c, c.root = l, i ? W.root = l : o && (o.mounted = c, o.mount && o.mount.mounts.push(c)), l;
 		},
 		unmount(e) {
-			var n = G.lookupPath(e, { follow_mount: !1 });
-			if (!G.isMountpoint(n.node)) throw new G.ErrnoError(28);
-			var r = n.node, i = r.mounted, a = G.getMounts(i);
-			for (var [o, s] of Object.entries(G.nameTable)) for (; s;) {
+			var n = W.lookupPath(e, { follow_mount: !1 });
+			if (!W.isMountpoint(n.node)) throw new W.ErrnoError(28);
+			var r = n.node, i = r.mounted, a = W.getMounts(i);
+			for (var [o, s] of Object.entries(W.nameTable)) for (; s;) {
 				var c = s.name_next;
-				a.includes(s.mount) && G.destroyNode(s), s = c;
+				a.includes(s.mount) && W.destroyNode(s), s = c;
 			}
 			r.mounted = null;
 			var l = r.mount.mounts.indexOf(i);
@@ -852,19 +852,19 @@ async function I(e = {}) {
 			return e.node_ops.lookup(e, n);
 		},
 		mknod(e, n, r) {
-			var i = G.lookupPath(e, { parent: !0 }).node, a = E.basename(e);
-			if (!a) throw new G.ErrnoError(28);
-			if (a === "." || a === "..") throw new G.ErrnoError(20);
-			var o = G.mayCreate(i, a);
-			if (o) throw new G.ErrnoError(o);
-			if (!i.node_ops.mknod) throw new G.ErrnoError(63);
+			var i = W.lookupPath(e, { parent: !0 }).node, a = E.basename(e);
+			if (!a) throw new W.ErrnoError(28);
+			if (a === "." || a === "..") throw new W.ErrnoError(20);
+			var o = W.mayCreate(i, a);
+			if (o) throw new W.ErrnoError(o);
+			if (!i.node_ops.mknod) throw new W.ErrnoError(63);
 			return i.node_ops.mknod(i, a, n, r);
 		},
 		statfs(e) {
-			return G.statfsNode(G.lookupPath(e, { follow: !0 }).node);
+			return W.statfsNode(W.lookupPath(e, { follow: !0 }).node);
 		},
 		statfsStream(e) {
-			return G.statfsNode(e.node);
+			return W.statfsNode(e.node);
 		},
 		statfsNode(e) {
 			var n = {
@@ -873,8 +873,8 @@ async function I(e = {}) {
 				blocks: 1e6,
 				bfree: 5e5,
 				bavail: 5e5,
-				files: G.nextInode,
-				ffree: G.nextInode - 1,
+				files: W.nextInode,
+				ffree: W.nextInode - 1,
 				fsid: 42,
 				flags: 2,
 				namelen: 255
@@ -882,177 +882,177 @@ async function I(e = {}) {
 			return e.node_ops.statfs && Object.assign(n, e.node_ops.statfs(e.mount.opts.root)), n;
 		},
 		create(e, n = 438) {
-			return n &= 4095, n |= 32768, G.mknod(e, n, 0);
+			return n &= 4095, n |= 32768, W.mknod(e, n, 0);
 		},
 		mkdir(e, n = 511) {
-			return n &= 1023, n |= 16384, G.mknod(e, n, 0);
+			return n &= 1023, n |= 16384, W.mknod(e, n, 0);
 		},
 		mkdirTree(e, n = 511) {
 			var r = e.split("/"), i = "";
 			for (var a of r) if (a) {
 				(i || E.isAbs(e)) && (i += "/"), i += a;
 				try {
-					G.mkdir(i, n);
+					W.mkdir(i, n);
 				} catch (e) {
 					if (e.errno != 20) throw e;
 				}
 			}
 		},
 		mkdev(e, n, r = void 0) {
-			return r === void 0 && (r = n, n = 438), n |= 8192, G.mknod(e, n, r);
+			return r === void 0 && (r = n, n = 438), n |= 8192, W.mknod(e, n, r);
 		},
 		symlink(e, n) {
-			if (!O.resolve(e)) throw new G.ErrnoError(44);
-			var r = G.lookupPath(n, { parent: !0 }).node;
-			if (!r) throw new G.ErrnoError(44);
-			var i = E.basename(n), a = G.mayCreate(r, i);
-			if (a) throw new G.ErrnoError(a);
-			if (!r.node_ops.symlink) throw new G.ErrnoError(63);
+			if (!O.resolve(e)) throw new W.ErrnoError(44);
+			var r = W.lookupPath(n, { parent: !0 }).node;
+			if (!r) throw new W.ErrnoError(44);
+			var i = E.basename(n), a = W.mayCreate(r, i);
+			if (a) throw new W.ErrnoError(a);
+			if (!r.node_ops.symlink) throw new W.ErrnoError(63);
 			return r.node_ops.symlink(r, i, e);
 		},
 		link(e, n, r) {
-			var i = G.lookupPath(n, { parent: !0 }).node;
-			if (!i) throw new G.ErrnoError(44);
-			var a = E.basename(n), o = G.mayCreate(i, a);
-			if (o) throw new G.ErrnoError(o);
-			if (!i.node_ops.link) throw new G.ErrnoError(34);
+			var i = W.lookupPath(n, { parent: !0 }).node;
+			if (!i) throw new W.ErrnoError(44);
+			var a = E.basename(n), o = W.mayCreate(i, a);
+			if (o) throw new W.ErrnoError(o);
+			if (!i.node_ops.link) throw new W.ErrnoError(34);
 			return i.node_ops.link(i, a, e, r);
 		},
 		rename(e, n) {
-			var r = E.dirname(e), i = E.dirname(n), a = E.basename(e), o = E.basename(n), s = G.lookupPath(e, { parent: !0 }), c = s.node, l;
-			if (s = G.lookupPath(n, { parent: !0 }), l = s.node, !c || !l) throw new G.ErrnoError(44);
-			if (c.mount !== l.mount) throw new G.ErrnoError(75);
-			var u = G.lookupNode(c, a), d = O.relative(e, i);
-			if (d.charAt(0) !== ".") throw new G.ErrnoError(28);
-			if ((d = O.relative(n, r)).charAt(0) !== ".") throw new G.ErrnoError(55);
+			var r = E.dirname(e), i = E.dirname(n), a = E.basename(e), o = E.basename(n), s = W.lookupPath(e, { parent: !0 }), c = s.node, l;
+			if (s = W.lookupPath(n, { parent: !0 }), l = s.node, !c || !l) throw new W.ErrnoError(44);
+			if (c.mount !== l.mount) throw new W.ErrnoError(75);
+			var u = W.lookupNode(c, a), d = O.relative(e, i);
+			if (d.charAt(0) !== ".") throw new W.ErrnoError(28);
+			if ((d = O.relative(n, r)).charAt(0) !== ".") throw new W.ErrnoError(55);
 			var f;
 			try {
-				f = G.lookupNode(l, o);
+				f = W.lookupNode(l, o);
 			} catch {}
 			if (u !== f) {
-				var p = G.isDir(u.mode), m = G.mayDelete(c, a, p);
-				if (m ||= f ? G.mayDelete(l, o, p) : G.mayCreate(l, o)) throw new G.ErrnoError(m);
-				if (!c.node_ops.rename) throw new G.ErrnoError(63);
-				if (G.isMountpoint(u) || f && G.isMountpoint(f)) throw new G.ErrnoError(10);
-				if (l !== c && (m = G.nodePermissions(c, "w"))) throw new G.ErrnoError(m);
-				G.hashRemoveNode(u);
+				var p = W.isDir(u.mode), m = W.mayDelete(c, a, p);
+				if (m ||= f ? W.mayDelete(l, o, p) : W.mayCreate(l, o)) throw new W.ErrnoError(m);
+				if (!c.node_ops.rename) throw new W.ErrnoError(63);
+				if (W.isMountpoint(u) || f && W.isMountpoint(f)) throw new W.ErrnoError(10);
+				if (l !== c && (m = W.nodePermissions(c, "w"))) throw new W.ErrnoError(m);
+				W.hashRemoveNode(u);
 				try {
-					c.node_ops.rename(u, l, o), f && G.hashRemoveNode(f), u.parent = l;
+					c.node_ops.rename(u, l, o), f && W.hashRemoveNode(f), u.parent = l;
 				} catch (e) {
 					throw e;
 				} finally {
-					G.hashAddNode(u);
+					W.hashAddNode(u);
 				}
 			}
 		},
 		rmdir(e) {
-			var n = G.lookupPath(e, { parent: !0 }).node, r = E.basename(e), i = G.lookupNode(n, r), a = G.mayDelete(n, r, !0);
-			if (a) throw new G.ErrnoError(a);
-			if (!n.node_ops.rmdir) throw new G.ErrnoError(63);
-			if (G.isMountpoint(i)) throw new G.ErrnoError(10);
-			n.node_ops.rmdir(n, r), G.destroyNode(i);
+			var n = W.lookupPath(e, { parent: !0 }).node, r = E.basename(e), i = W.lookupNode(n, r), a = W.mayDelete(n, r, !0);
+			if (a) throw new W.ErrnoError(a);
+			if (!n.node_ops.rmdir) throw new W.ErrnoError(63);
+			if (W.isMountpoint(i)) throw new W.ErrnoError(10);
+			n.node_ops.rmdir(n, r), W.destroyNode(i);
 		},
 		readdir(e) {
-			var n = G.lookupPath(e, { follow: !0 }).node;
-			return G.checkOpExists(n.node_ops.readdir, 54)(n);
+			var n = W.lookupPath(e, { follow: !0 }).node;
+			return W.checkOpExists(n.node_ops.readdir, 54)(n);
 		},
 		unlink(e) {
-			var n = G.lookupPath(e, { parent: !0 }).node;
-			if (!n) throw new G.ErrnoError(44);
-			var r = E.basename(e), i = G.lookupNode(n, r), a = G.mayDelete(n, r, !1);
-			if (a) throw new G.ErrnoError(a);
-			if (!n.node_ops.unlink) throw new G.ErrnoError(63);
-			if (G.isMountpoint(i)) throw new G.ErrnoError(10);
-			n.node_ops.unlink(n, r), G.destroyNode(i);
+			var n = W.lookupPath(e, { parent: !0 }).node;
+			if (!n) throw new W.ErrnoError(44);
+			var r = E.basename(e), i = W.lookupNode(n, r), a = W.mayDelete(n, r, !1);
+			if (a) throw new W.ErrnoError(a);
+			if (!n.node_ops.unlink) throw new W.ErrnoError(63);
+			if (W.isMountpoint(i)) throw new W.ErrnoError(10);
+			n.node_ops.unlink(n, r), W.destroyNode(i);
 		},
 		readlink(e) {
-			var n = G.lookupPath(e).node;
-			if (!n) throw new G.ErrnoError(44);
-			if (!n.node_ops.readlink) throw new G.ErrnoError(28);
+			var n = W.lookupPath(e).node;
+			if (!n) throw new W.ErrnoError(44);
+			if (!n.node_ops.readlink) throw new W.ErrnoError(28);
 			return n.node_ops.readlink(n);
 		},
 		stat(e, n = !1) {
-			var r = G.lookupPath(e, { follow: !n }).node;
-			return G.checkOpExists(r.node_ops.getattr, 63)(r);
+			var r = W.lookupPath(e, { follow: !n }).node;
+			return W.checkOpExists(r.node_ops.getattr, 63)(r);
 		},
 		fstat(e) {
-			var n = G.getStreamChecked(e), r = n.node, i = n.stream_ops.getattr, a = i ? n : r;
-			return i ??= r.node_ops.getattr, G.checkOpExists(i, 63), i(a);
+			var n = W.getStreamChecked(e), r = n.node, i = n.stream_ops.getattr, a = i ? n : r;
+			return i ??= r.node_ops.getattr, W.checkOpExists(i, 63), i(a);
 		},
 		lstat(e) {
-			return G.stat(e, !0);
+			return W.stat(e, !0);
 		},
 		doChmod(e, n, r, i = !1) {
-			G.doSetAttr(e, n, {
+			W.doSetAttr(e, n, {
 				mode: r & 4095 | n.mode & -4096,
 				ctime: Date.now(),
 				dontFollow: i
 			});
 		},
 		chmod(e, n, r = !1) {
-			var i = typeof e == "string" ? G.lookupPath(e, { follow: !r }).node : e;
-			G.doChmod(null, i, n, r);
+			var i = typeof e == "string" ? W.lookupPath(e, { follow: !r }).node : e;
+			W.doChmod(null, i, n, r);
 		},
 		lchmod(e, n) {
-			G.chmod(e, n, !0);
+			W.chmod(e, n, !0);
 		},
 		fchmod(e, n) {
-			var r = G.getStreamChecked(e);
-			G.doChmod(r, r.node, n, !1);
+			var r = W.getStreamChecked(e);
+			W.doChmod(r, r.node, n, !1);
 		},
 		doChown(e, n, r = !1) {
-			G.doSetAttr(e, n, {
+			W.doSetAttr(e, n, {
 				timestamp: Date.now(),
 				dontFollow: r
 			});
 		},
 		chown(e, n, r, i = !1) {
-			var a = typeof e == "string" ? G.lookupPath(e, { follow: !i }).node : e;
-			G.doChown(null, a, i);
+			var a = typeof e == "string" ? W.lookupPath(e, { follow: !i }).node : e;
+			W.doChown(null, a, i);
 		},
 		lchown(e, n, r) {
-			G.chown(e, n, r, !0);
+			W.chown(e, n, r, !0);
 		},
 		fchown(e, n, r) {
-			var i = G.getStreamChecked(e);
-			G.doChown(i, i.node, !1);
+			var i = W.getStreamChecked(e);
+			W.doChown(i, i.node, !1);
 		},
 		doTruncate(e, n, r) {
-			if (G.isDir(n.mode)) throw new G.ErrnoError(31);
-			if (!G.isFile(n.mode)) throw new G.ErrnoError(28);
-			var i = G.nodePermissions(n, "w");
-			if (i) throw new G.ErrnoError(i);
-			G.doSetAttr(e, n, {
+			if (W.isDir(n.mode)) throw new W.ErrnoError(31);
+			if (!W.isFile(n.mode)) throw new W.ErrnoError(28);
+			var i = W.nodePermissions(n, "w");
+			if (i) throw new W.ErrnoError(i);
+			W.doSetAttr(e, n, {
 				size: r,
 				timestamp: Date.now()
 			});
 		},
 		truncate(e, n) {
-			if (n < 0) throw new G.ErrnoError(28);
-			var r = typeof e == "string" ? G.lookupPath(e, { follow: !0 }).node : e;
-			G.doTruncate(null, r, n);
+			if (n < 0) throw new W.ErrnoError(28);
+			var r = typeof e == "string" ? W.lookupPath(e, { follow: !0 }).node : e;
+			W.doTruncate(null, r, n);
 		},
 		ftruncate(e, n) {
-			var r = G.getStreamChecked(e);
-			if (n < 0 || !(r.flags & 2097155)) throw new G.ErrnoError(28);
-			G.doTruncate(r, r.node, n);
+			var r = W.getStreamChecked(e);
+			if (n < 0 || !(r.flags & 2097155)) throw new W.ErrnoError(28);
+			W.doTruncate(r, r.node, n);
 		},
 		utime(e, n, r, i = !1) {
-			var a = G.lookupPath(e, { follow: !i });
-			G.doSetAttr(null, a.node, {
+			var a = W.lookupPath(e, { follow: !i });
+			W.doSetAttr(null, a.node, {
 				atime: n,
 				mtime: r,
 				dontFollow: i
 			});
 		},
 		open(e, n, r = 438) {
-			if (e === "") throw new G.ErrnoError(44);
+			if (e === "") throw new W.ErrnoError(44);
 			n = H(n), r = n & 64 ? r & 4095 | 32768 : 0;
 			var i, a;
 			if (typeof e == "object") i = e;
 			else {
 				a = e.endsWith("/");
-				var o = G.lookupPath(e, {
+				var o = W.lookupPath(e, {
 					follow: !(n & 131072),
 					noent_okay: !0
 				});
@@ -1061,20 +1061,20 @@ async function I(e = {}) {
 			var s = !1;
 			if (n & 64) {
 				if (i) {
-					if (n & 128) throw new G.ErrnoError(20);
-				} else if (a) throw new G.ErrnoError(31);
-				else i = G.mknod(e, r | 511, 0), s = !0;
+					if (n & 128) throw new W.ErrnoError(20);
+				} else if (a) throw new W.ErrnoError(31);
+				else i = W.mknod(e, r | 511, 0), s = !0;
 			}
-			if (!i) throw new G.ErrnoError(44);
-			if (G.isChrdev(i.mode) && (n &= -513), n & 65536 && !G.isDir(i.mode)) throw new G.ErrnoError(54);
+			if (!i) throw new W.ErrnoError(44);
+			if (W.isChrdev(i.mode) && (n &= -513), n & 65536 && !W.isDir(i.mode)) throw new W.ErrnoError(54);
 			if (!s) {
-				var c = G.mayOpen(i, n);
-				if (c) throw new G.ErrnoError(c);
+				var c = W.mayOpen(i, n);
+				if (c) throw new W.ErrnoError(c);
 			}
-			n & 512 && !s && G.truncate(i, 0), n &= -131713;
-			var l = G.createStream({
+			n & 512 && !s && W.truncate(i, 0), n &= -131713;
+			var l = W.createStream({
 				node: i,
-				path: G.getPath(i),
+				path: W.getPath(i),
 				flags: n,
 				seekable: !0,
 				position: 0,
@@ -1082,17 +1082,17 @@ async function I(e = {}) {
 				ungotten: [],
 				error: !1
 			});
-			return l.stream_ops.open && l.stream_ops.open(l), s && G.chmod(i, r & 511), l;
+			return l.stream_ops.open && l.stream_ops.open(l), s && W.chmod(i, r & 511), l;
 		},
 		close(e) {
-			if (G.isClosed(e)) throw new G.ErrnoError(8);
+			if (W.isClosed(e)) throw new W.ErrnoError(8);
 			e.getdents &&= null, e.node?.notifyListeners(32);
 			try {
 				e.stream_ops.close && e.stream_ops.close(e);
 			} catch (e) {
 				throw e;
 			} finally {
-				G.closeStream(e.fd);
+				W.closeStream(e.fd);
 			}
 			e.fd = null;
 		},
@@ -1100,86 +1100,86 @@ async function I(e = {}) {
 			return e.fd === null;
 		},
 		llseek(e, n, r) {
-			if (G.isClosed(e)) throw new G.ErrnoError(8);
-			if (!e.seekable || !e.stream_ops.llseek) throw new G.ErrnoError(70);
-			if (r != 0 && r != 1 && r != 2) throw new G.ErrnoError(28);
+			if (W.isClosed(e)) throw new W.ErrnoError(8);
+			if (!e.seekable || !e.stream_ops.llseek) throw new W.ErrnoError(70);
+			if (r != 0 && r != 1 && r != 2) throw new W.ErrnoError(28);
 			return e.position = e.stream_ops.llseek(e, n, r), e.ungotten = [], e.position;
 		},
 		read(e, n, r, i, a = void 0) {
-			if (i < 0 || a < 0) throw new G.ErrnoError(28);
-			if (G.isClosed(e) || (e.flags & 2097155) == 1) throw new G.ErrnoError(8);
-			if (G.isDir(e.node.mode)) throw new G.ErrnoError(31);
-			if (!e.stream_ops.read) throw new G.ErrnoError(28);
+			if (i < 0 || a < 0) throw new W.ErrnoError(28);
+			if (W.isClosed(e) || (e.flags & 2097155) == 1) throw new W.ErrnoError(8);
+			if (W.isDir(e.node.mode)) throw new W.ErrnoError(31);
+			if (!e.stream_ops.read) throw new W.ErrnoError(28);
 			var o = a !== void 0;
 			if (!o) a = e.position;
-			else if (!e.seekable) throw new G.ErrnoError(70);
+			else if (!e.seekable) throw new W.ErrnoError(70);
 			var s = e.stream_ops.read(e, n, r, i, a);
 			return o || (e.position += s), s;
 		},
 		write(e, n, r, i, a = void 0, o = void 0) {
-			if (i < 0 || a < 0) throw new G.ErrnoError(28);
-			if (G.isClosed(e) || !(e.flags & 2097155)) throw new G.ErrnoError(8);
-			if (G.isDir(e.node.mode)) throw new G.ErrnoError(31);
-			if (!e.stream_ops.write) throw new G.ErrnoError(28);
-			e.seekable && e.flags & 1024 && G.llseek(e, 0, 2);
+			if (i < 0 || a < 0) throw new W.ErrnoError(28);
+			if (W.isClosed(e) || !(e.flags & 2097155)) throw new W.ErrnoError(8);
+			if (W.isDir(e.node.mode)) throw new W.ErrnoError(31);
+			if (!e.stream_ops.write) throw new W.ErrnoError(28);
+			e.seekable && e.flags & 1024 && W.llseek(e, 0, 2);
 			var s = a !== void 0;
 			if (!s) a = e.position;
-			else if (!e.seekable) throw new G.ErrnoError(70);
+			else if (!e.seekable) throw new W.ErrnoError(70);
 			var c = e.stream_ops.write(e, n, r, i, a, o);
 			return s || (e.position += c), c;
 		},
 		mmap(e, n, r, i, a) {
-			if (i & 2 && !(a & 2) && (e.flags & 2097155) != 2 || (e.flags & 2097155) == 1) throw new G.ErrnoError(2);
-			if (!e.stream_ops.mmap) throw new G.ErrnoError(43);
-			if (!n) throw new G.ErrnoError(28);
+			if (i & 2 && !(a & 2) && (e.flags & 2097155) != 2 || (e.flags & 2097155) == 1) throw new W.ErrnoError(2);
+			if (!e.stream_ops.mmap) throw new W.ErrnoError(43);
+			if (!n) throw new W.ErrnoError(28);
 			return e.stream_ops.mmap(e, n, r, i, a);
 		},
 		msync(e, n, r, i, a) {
 			return e.stream_ops.msync ? e.stream_ops.msync(e, n, r, i, a) : 0;
 		},
 		ioctl(e, n, r) {
-			if (!e.stream_ops.ioctl) throw new G.ErrnoError(59);
+			if (!e.stream_ops.ioctl) throw new W.ErrnoError(59);
 			return e.stream_ops.ioctl(e, n, r);
 		},
 		readFile(e, n = {}) {
 			n.flags ??= 0, n.encoding ??= "binary", n.encoding !== "utf8" && n.encoding !== "binary" && m(`Invalid encoding type "${n.encoding}"`);
-			var r = G.open(e, n.flags), i = G.stat(e).size, a = new Uint8Array(i);
-			return G.read(r, a, 0, i, 0), n.encoding === "utf8" && (a = j(a)), G.close(r), a;
+			var r = W.open(e, n.flags), i = W.stat(e).size, a = new Uint8Array(i);
+			return W.read(r, a, 0, i, 0), n.encoding === "utf8" && (a = j(a)), W.close(r), a;
 		},
 		writeFile(e, n, r = {}) {
 			r.flags ??= 577;
-			var i = G.open(e, r.flags, r.mode);
-			n = U(n), G.write(i, n, 0, n.byteLength, void 0, r.canOwn), G.close(i);
+			var i = W.open(e, r.flags, r.mode);
+			n = te(n), W.write(i, n, 0, n.byteLength, void 0, r.canOwn), W.close(i);
 		},
-		cwd: () => G.currentPath,
+		cwd: () => W.currentPath,
 		chdir(e) {
-			var n = G.lookupPath(e, { follow: !0 });
-			if (n.node === null) throw new G.ErrnoError(44);
-			if (!G.isDir(n.node.mode)) throw new G.ErrnoError(54);
-			var r = G.nodePermissions(n.node, "x");
-			if (r) throw new G.ErrnoError(r);
-			G.currentPath = n.path;
+			var n = W.lookupPath(e, { follow: !0 });
+			if (n.node === null) throw new W.ErrnoError(44);
+			if (!W.isDir(n.node.mode)) throw new W.ErrnoError(54);
+			var r = W.nodePermissions(n.node, "x");
+			if (r) throw new W.ErrnoError(r);
+			W.currentPath = n.path;
 		},
 		createDefaultDirectories() {
-			G.mkdir("/tmp"), G.mkdir("/home"), G.mkdir("/home/web_user");
+			W.mkdir("/tmp"), W.mkdir("/home"), W.mkdir("/home/web_user");
 		},
 		createDefaultDevices() {
-			G.mkdir("/dev"), G.registerDevice(G.makedev(1, 3), {
+			W.mkdir("/dev"), W.registerDevice(W.makedev(1, 3), {
 				read: () => 0,
 				write: (e, n, r, i, a) => i,
 				llseek: () => 0
-			}), G.mkdev("/dev/null", G.makedev(1, 3)), L.register(G.makedev(5, 0), L.default_tty_ops), L.register(G.makedev(6, 0), L.default_tty1_ops), G.mkdev("/dev/tty", G.makedev(5, 0)), G.mkdev("/dev/tty1", G.makedev(6, 0));
+			}), W.mkdev("/dev/null", W.makedev(1, 3)), L.register(W.makedev(5, 0), L.default_tty_ops), L.register(W.makedev(6, 0), L.default_tty1_ops), W.mkdev("/dev/tty", W.makedev(5, 0)), W.mkdev("/dev/tty1", W.makedev(6, 0));
 			var e = /* @__PURE__ */ new Uint8Array(1024), n = 0, r = () => (n ||= (D(e), e.byteLength), e[--n]);
-			G.createDevice("/dev", "random", r), G.createDevice("/dev", "urandom", r), G.mkdir("/dev/shm"), G.mkdir("/dev/shm/tmp");
+			W.createDevice("/dev", "random", r), W.createDevice("/dev", "urandom", r), W.mkdir("/dev/shm"), W.mkdir("/dev/shm/tmp");
 		},
 		createSpecialDirectories() {
-			G.mkdir("/proc");
-			var e = G.mkdir("/proc/self");
-			G.mkdir("/proc/self/fd"), G.mount({ mount() {
-				var n = G.createNode(e, "fd", 16895, 73);
+			W.mkdir("/proc");
+			var e = W.mkdir("/proc/self");
+			W.mkdir("/proc/self/fd"), W.mount({ mount() {
+				var n = W.createNode(e, "fd", 16895, 73);
 				return n.stream_ops = { llseek: V.stream_ops.llseek }, n.node_ops = {
 					lookup(e, n) {
-						var r = +n, i = G.getStreamChecked(r), a = {
+						var r = +n, i = W.getStreamChecked(r), a = {
 							parent: null,
 							mount: { mountpoint: "fake" },
 							node_ops: { readlink: () => i.path },
@@ -1188,27 +1188,27 @@ async function I(e = {}) {
 						return a.parent = a, a;
 					},
 					readdir() {
-						return Array.from(G.streams.entries()).filter(([e, n]) => n).map(([e, n]) => e.toString());
+						return Array.from(W.streams.entries()).filter(([e, n]) => n).map(([e, n]) => e.toString());
 					}
 				}, n;
 			} }, {}, "/proc/self/fd");
 		},
 		createStandardStreams(e, n, r) {
-			e ? G.createDevice("/dev", "stdin", e) : G.symlink("/dev/tty", "/dev/stdin"), n ? G.createDevice("/dev", "stdout", null, n) : G.symlink("/dev/tty", "/dev/stdout"), r ? G.createDevice("/dev", "stderr", null, r) : G.symlink("/dev/tty1", "/dev/stderr"), G.open("/dev/stdin", 0), G.open("/dev/stdout", 1), G.open("/dev/stderr", 1);
+			e ? W.createDevice("/dev", "stdin", e) : W.symlink("/dev/tty", "/dev/stdin"), n ? W.createDevice("/dev", "stdout", null, n) : W.symlink("/dev/tty", "/dev/stdout"), r ? W.createDevice("/dev", "stderr", null, r) : W.symlink("/dev/tty1", "/dev/stderr"), W.open("/dev/stdin", 0), W.open("/dev/stdout", 1), W.open("/dev/stderr", 1);
 		},
 		staticInit() {
-			G.nameTable.length = 4096, G.mount(V, {}, "/"), G.createDefaultDirectories(), G.createDefaultDevices(), G.createSpecialDirectories();
+			W.nameTable.length = 4096, W.mount(V, {}, "/"), W.createDefaultDirectories(), W.createDefaultDevices(), W.createSpecialDirectories();
 		},
 		init(e = void 0, r = void 0, i = void 0) {
-			G.initialized = !0, e ??= n.stdin, r ??= n.stdout, i ??= n.stderr, G.createStandardStreams(e, r, i);
+			W.initialized = !0, e ??= n.stdin, r ??= n.stdout, i ??= n.stderr, W.createStandardStreams(e, r, i);
 		},
 		quit() {
-			G.initialized = !1;
-			for (var e of G.streams) e && G.close(e);
+			W.initialized = !1;
+			for (var e of W.streams) e && W.close(e);
 		},
 		analyzePath(e, n = !1) {
 			try {
-				var r = G.lookupPath(e, { follow: !n });
+				var r = W.lookupPath(e, { follow: !n });
 				e = r.path;
 			} catch {}
 			var i = {
@@ -1223,21 +1223,21 @@ async function I(e = {}) {
 				parentObject: null
 			};
 			try {
-				var r = G.lookupPath(e, { parent: !0 });
-				i.parentExists = !0, i.parentPath = r.path, i.parentObject = r.node, i.name = E.basename(e), r = G.lookupPath(e, { follow: !n }), i.exists = !0, i.path = r.path, i.object = r.node, i.name = r.node.name, i.isRoot = r.path === "/";
+				var r = W.lookupPath(e, { parent: !0 });
+				i.parentExists = !0, i.parentPath = r.path, i.parentObject = r.node, i.name = E.basename(e), r = W.lookupPath(e, { follow: !n }), i.exists = !0, i.path = r.path, i.object = r.node, i.name = r.node.name, i.isRoot = r.path === "/";
 			} catch (e) {
 				i.error = e.errno;
 			}
 			return i;
 		},
 		createPath(e, n, r = void 0, i = void 0) {
-			e = typeof e == "string" ? e : G.getPath(e);
+			e = typeof e == "string" ? e : W.getPath(e);
 			for (var a = n.split("/").reverse(); a.length;) {
 				var o = a.pop();
 				if (o) {
 					var s = E.join2(e, o);
 					try {
-						G.mkdir(s);
+						W.mkdir(s);
 					} catch (e) {
 						if (e.errno != 20) throw e;
 					}
@@ -1247,24 +1247,24 @@ async function I(e = {}) {
 			return s;
 		},
 		createFile(e, n, r, i = void 0, a = void 0) {
-			var o = E.join2(typeof e == "string" ? e : G.getPath(e), n), s = W(i, a);
-			return G.create(o, s);
+			var o = E.join2(typeof e == "string" ? e : W.getPath(e), n), s = U(i, a);
+			return W.create(o, s);
 		},
 		createDataFile(e, n, r = void 0, i = void 0, a = void 0, o = void 0) {
 			var s = n;
-			e && (e = typeof e == "string" ? e : G.getPath(e), s = n ? E.join2(e, n) : e);
-			var c = W(i, a), l = G.create(s, c);
+			e && (e = typeof e == "string" ? e : W.getPath(e), s = n ? E.join2(e, n) : e);
+			var c = U(i, a), l = W.create(s, c);
 			if (r) {
-				r = U(r), G.chmod(l, c | 146);
-				var u = G.open(l, 577);
-				G.write(u, r, 0, r.length, 0, o), G.close(u), G.chmod(l, c);
+				r = te(r), W.chmod(l, c | 146);
+				var u = W.open(l, 577);
+				W.write(u, r, 0, r.length, 0, o), W.close(u), W.chmod(l, c);
 			}
 		},
 		createDevice(e, n, r = void 0, i = void 0) {
-			var a = E.join2(typeof e == "string" ? e : G.getPath(e), n), o = W(!!r, !!i);
-			G.createDevice.major ??= 64;
-			var s = G.makedev(G.createDevice.major++, 0);
-			return G.registerDevice(s, {
+			var a = E.join2(typeof e == "string" ? e : W.getPath(e), n), o = U(!!r, !!i);
+			W.createDevice.major ??= 64;
+			var s = W.makedev(W.createDevice.major++, 0);
+			return W.registerDevice(s, {
 				open(e) {
 					e.seekable = !1;
 				},
@@ -1277,9 +1277,9 @@ async function I(e = {}) {
 						try {
 							l = r();
 						} catch {
-							throw new G.ErrnoError(29);
+							throw new W.ErrnoError(29);
 						}
-						if (l === void 0 && !s) throw new G.ErrnoError(6);
+						if (l === void 0 && !s) throw new W.ErrnoError(6);
 						if (l == null) break;
 						s++, n[i + c] = l;
 					}
@@ -1289,11 +1289,11 @@ async function I(e = {}) {
 					for (var s = 0; s < a; s++) try {
 						i(n[r + s]);
 					} catch {
-						throw new G.ErrnoError(29);
+						throw new W.ErrnoError(29);
 					}
 					return a && (e.node.mtime = e.node.ctime = Date.now()), s;
 				}
-			}), G.mkdev(a, o, s);
+			}), W.mkdev(a, o, s);
 		},
 		forceLoadFile(e) {
 			if (e.isDevice || e.isFolder || e.link || e.contents) return !0;
@@ -1301,7 +1301,7 @@ async function I(e = {}) {
 			else try {
 				e.contents = c(e.url);
 			} catch {
-				throw new G.ErrnoError(29);
+				throw new W.ErrnoError(29);
 			}
 		},
 		createLazyFile(e, n, r, a = void 0, o = void 0) {
@@ -1349,12 +1349,12 @@ async function I(e = {}) {
 				isDevice: !1,
 				url: r
 			};
-			var u = G.createFile(e, n, c, a, o);
+			var u = W.createFile(e, n, c, a, o);
 			c.contents ? u.contents = c.contents : c.url && (u.contents = null, u.url = c.url), Object.defineProperties(u, { usedBytes: { get: function() {
 				return this.contents.length;
 			} } });
 			var d = {};
-			for (let [e, n] of Object.entries(u.stream_ops)) d[e] = (...e) => (G.forceLoadFile(u), n(...e));
+			for (let [e, n] of Object.entries(u.stream_ops)) d[e] = (...e) => (W.forceLoadFile(u), n(...e));
 			function f(e, n, r, i, a) {
 				var o = e.node.contents;
 				if (a >= o.length) return 0;
@@ -1363,56 +1363,56 @@ async function I(e = {}) {
 				else for (var c = 0; c < s; c++) n[r + c] = o.get(a + c);
 				return s;
 			}
-			return d.read = (e, n, r, i, a) => (G.forceLoadFile(u), f(e, n, r, i, a)), d.mmap = (e, n, r, i, a) => {
-				G.forceLoadFile(u);
+			return d.read = (e, n, r, i, a) => (W.forceLoadFile(u), f(e, n, r, i, a)), d.mmap = (e, n, r, i, a) => {
+				W.forceLoadFile(u);
 				var o = B(n);
-				if (!o) throw new G.ErrnoError(48);
+				if (!o) throw new W.ErrnoError(48);
 				return f(e, x, o, n, r), {
 					ptr: o,
 					allocated: !0
 				};
 			}, u.stream_ops = d, u;
 		}
-	}, tt = (e, n, r) => {
+	}, nt = (e, n, r) => {
 		if (!e) return "";
 		var i = ee(R, e, n, r);
 		return A.decode(R.subarray(e, i));
-	}, K, q, J, Y = {
+	}, G, K, q, J = {
 		currentUmask: 18,
 		calculateAt(e, n, r = !1) {
 			if (E.isAbs(n)) return n;
-			var i = e === -100 ? G.cwd() : Y.getStreamFromFD(e).path;
+			var i = e === -100 ? W.cwd() : J.getStreamFromFD(e).path;
 			if (n.length == 0) {
-				if (!r) throw new G.ErrnoError(44);
+				if (!r) throw new W.ErrnoError(44);
 				return i;
 			}
 			return i + "/" + n;
 		},
 		writeStat(e, n) {
-			q[e >> 2] = n.dev, q[e + 4 >> 2] = n.mode, q[e + 8 >> 2] = n.nlink, q[e + 12 >> 2] = n.uid, q[e + 16 >> 2] = n.gid, q[e + 20 >> 2] = n.rdev, J[e + 24 >> 3] = BigInt(n.size), K[e + 32 >> 2] = 4096, K[e + 36 >> 2] = n.blocks;
+			K[e >> 2] = n.dev, K[e + 4 >> 2] = n.mode, K[e + 8 >> 2] = n.nlink, K[e + 12 >> 2] = n.uid, K[e + 16 >> 2] = n.gid, K[e + 20 >> 2] = n.rdev, q[e + 24 >> 3] = BigInt(n.size), G[e + 32 >> 2] = 4096, G[e + 36 >> 2] = n.blocks;
 			var r = n.atime.getTime(), i = n.mtime.getTime(), a = n.ctime.getTime();
-			return J[e + 40 >> 3] = BigInt(Math.floor(r / 1e3)), q[e + 48 >> 2] = r % 1e3 * 1e3 * 1e3, J[e + 56 >> 3] = BigInt(Math.floor(i / 1e3)), q[e + 64 >> 2] = i % 1e3 * 1e3 * 1e3, J[e + 72 >> 3] = BigInt(Math.floor(a / 1e3)), q[e + 80 >> 2] = a % 1e3 * 1e3 * 1e3, J[e + 88 >> 3] = BigInt(n.ino), 0;
+			return q[e + 40 >> 3] = BigInt(Math.floor(r / 1e3)), K[e + 48 >> 2] = r % 1e3 * 1e3 * 1e3, q[e + 56 >> 3] = BigInt(Math.floor(i / 1e3)), K[e + 64 >> 2] = i % 1e3 * 1e3 * 1e3, q[e + 72 >> 3] = BigInt(Math.floor(a / 1e3)), K[e + 80 >> 2] = a % 1e3 * 1e3 * 1e3, q[e + 88 >> 3] = BigInt(n.ino), 0;
 		},
 		writeStatFs(e, n) {
-			q[e + 4 >> 2] = n.bsize, q[e + 60 >> 2] = n.bsize, J[e + 8 >> 3] = BigInt(n.blocks), J[e + 16 >> 3] = BigInt(n.bfree), J[e + 24 >> 3] = BigInt(n.bavail), J[e + 32 >> 3] = BigInt(n.files), J[e + 40 >> 3] = BigInt(n.ffree), q[e + 48 >> 2] = n.fsid, q[e + 64 >> 2] = n.flags, q[e + 56 >> 2] = n.namelen;
+			K[e + 4 >> 2] = n.bsize, K[e + 60 >> 2] = n.bsize, q[e + 8 >> 3] = BigInt(n.blocks), q[e + 16 >> 3] = BigInt(n.bfree), q[e + 24 >> 3] = BigInt(n.bavail), q[e + 32 >> 3] = BigInt(n.files), q[e + 40 >> 3] = BigInt(n.ffree), K[e + 48 >> 2] = n.fsid, K[e + 64 >> 2] = n.flags, K[e + 56 >> 2] = n.namelen;
 		},
 		doMsync(e, n, r, i, a) {
-			if (!G.isFile(n.node.mode)) throw new G.ErrnoError(43);
+			if (!W.isFile(n.node.mode)) throw new W.ErrnoError(43);
 			if (i & 2) return 0;
 			var o = R.subarray(e, e + r);
-			G.msync(n, o, a, r, i);
+			W.msync(n, o, a, r, i);
 		},
 		getStreamFromFD(e) {
-			return G.getStreamChecked(e);
+			return W.getStreamChecked(e);
 		},
 		varargs: void 0,
 		getStr(e) {
-			return tt(e);
+			return nt(e);
 		}
-	}, nt = () => {
-		var e = K[Y.varargs >> 2];
-		return Y.varargs += 4, e;
-	}, X = nt, rt, Z = 0x20000000000000, it = -0x20000000000000, at = (e) => e < it || e > Z ? NaN : Number(e), ot = (e, n, r) => P(e, R, n, r), Q = () => 0, st = (e) => q[e >> 2] + K[e + 4 >> 2] * 4294967296, ct = [
+	}, rt = () => {
+		var e = G[J.varargs >> 2];
+		return J.varargs += 4, e;
+	}, Y = rt, it, X = 0x20000000000000, at = -0x20000000000000, ot = (e) => e < at || e > X ? NaN : Number(e), st = (e, n, r) => P(e, R, n, r), Z = () => 0, ct = (e) => K[e >> 2] + G[e + 4 >> 2] * 4294967296, lt = [
 		0,
 		31,
 		60,
@@ -1425,7 +1425,7 @@ async function I(e = {}) {
 		274,
 		305,
 		335
-	], $ = [
+	], Q = [
 		0,
 		31,
 		59,
@@ -1438,31 +1438,31 @@ async function I(e = {}) {
 		273,
 		304,
 		334
-	], lt = (e, n, r, i) => {
+	], ut = (e, n, r, i) => {
 		var a = (/* @__PURE__ */ new Date()).getFullYear(), o = new Date(a, 0, 1), s = new Date(a, 6, 1), c = o.getTimezoneOffset(), l = s.getTimezoneOffset(), u = Math.max(c, l);
-		q[e >> 2] = u * 60, K[n >> 2] = Number(c != l);
+		K[e >> 2] = u * 60, G[n >> 2] = Number(c != l);
 		var d = (e) => {
 			var n = e >= 0 ? "-" : "+", r = Math.abs(e);
 			return `UTC${n}${String(Math.floor(r / 60)).padStart(2, "0")}${String(r % 60).padStart(2, "0")}`;
 		}, f = d(c), p = d(l);
-		l < c ? (ot(f, r, 17), ot(p, i, 17)) : (ot(f, i, 17), ot(p, r, 17));
-	}, ut = () => performance.now(), dt = () => Date.now(), en = () => 0x80000000, tn = () => en(), nn = (e) => {
+		l < c ? (st(f, r, 17), st(p, i, 17)) : (st(f, i, 17), st(p, r, 17));
+	}, dt = () => performance.now(), en = () => Date.now(), tn = () => 0x80000000, nn = () => tn(), rn = (e) => {
 		var n = (e - T.buffer.byteLength + 65535) / 65536 | 0;
 		try {
 			return T.grow(n), p(), 1;
 		} catch {}
-	}, rn = (e) => {
+	}, an = (e) => {
 		var n = R.length;
 		e >>>= 0;
-		var r = en();
+		var r = tn();
 		if (e > r) return !1;
 		for (var i = 1; i <= 4; i *= 2) {
 			var a = n * (1 + .2 / i);
-			if (a = Math.min(a, e + 0x6000000), nn(Math.min(r, z(Math.max(e, a), 65536)))) return !0;
+			if (a = Math.min(a, e + 0x6000000), rn(Math.min(r, z(Math.max(e, a), 65536)))) return !0;
 		}
 		return !1;
-	}, an = {}, on = () => {
-		if (!on.strings) {
+	}, on = {}, sn = () => {
+		if (!sn.strings) {
 			var e = {
 				USER: "web_user",
 				LOGNAME: "web_user",
@@ -1472,33 +1472,33 @@ async function I(e = {}) {
 				LANG: (globalThis.navigator?.language ?? "C").replace("-", "_") + ".UTF-8",
 				_: a
 			};
-			for (var n in an) an[n] === void 0 ? delete e[n] : e[n] = an[n];
+			for (var n in on) on[n] === void 0 ? delete e[n] : e[n] = on[n];
 			var r = [];
 			for (var n in e) r.push(`${n}=${e[n]}`);
-			on.strings = r;
+			sn.strings = r;
 		}
-		return on.strings;
-	}, sn = (e, n) => {
+		return sn.strings;
+	}, cn = (e, n) => {
 		var r = 0, i = 0;
-		for (var a of on()) {
+		for (var a of sn()) {
 			var o = n + r;
-			q[e + i >> 2] = o, r += ot(a, o, 1e400) + 1, i += 4;
+			K[e + i >> 2] = o, r += st(a, o, 1e400) + 1, i += 4;
 		}
 		return 0;
-	}, cn = (e, n) => {
-		var r = on();
-		q[e >> 2] = r.length;
+	}, ln = (e, n) => {
+		var r = sn();
+		K[e >> 2] = r.length;
 		var i = 0;
 		for (var a of r) i += N(a) + 1;
-		return q[n >> 2] = i, 0;
-	}, ln = (e, n, r, i) => {
+		return K[n >> 2] = i, 0;
+	}, un = (e, n, r, i) => {
 		for (var a = 0, o = 0; o < r; o++) {
-			var s = q[n >> 2], c = q[n + 4 >> 2];
+			var s = K[n >> 2], c = K[n + 4 >> 2];
 			n += 8;
 			try {
-				var l = G.read(e, x, s, c, i);
+				var l = W.read(e, x, s, c, i);
 			} catch (e) {
-				if (a > 0 && e instanceof G.ErrnoError && (e.errno == 6 || e.errno == 6)) break;
+				if (a > 0 && e instanceof W.ErrnoError && (e.errno == 6 || e.errno == 6)) break;
 				throw e;
 			}
 			if (l < 0) return -1;
@@ -1506,16 +1506,16 @@ async function I(e = {}) {
 			i !== void 0 && (i += l);
 		}
 		return a;
-	}, un = (e, n, r, i) => {
-		if (r == 1) return G.write(e, x, q[n >> 2], q[n + 4 >> 2], i);
-		for (var a = 0, o = 0, s = n; o < r; o++, s += 8) a += q[s + 4 >> 2];
+	}, dn = (e, n, r, i) => {
+		if (r == 1) return W.write(e, x, K[n >> 2], K[n + 4 >> 2], i);
+		for (var a = 0, o = 0, s = n; o < r; o++, s += 8) a += K[s + 4 >> 2];
 		for (var c = new Uint8Array(a), l = 0, o = 0; o < r; o++, n += 8) {
-			var u = q[n >> 2], d = q[n + 4 >> 2];
+			var u = K[n >> 2], d = K[n + 4 >> 2];
 			c.set(R.subarray(u, u + d), l), l += d;
 		}
-		return G.write(e, c, 0, a, i);
-	}, dn, er;
-	G.createPreloadedFile = et, G.preloadFile = de, G.staticInit(), function() {
+		return W.write(e, c, 0, a, i);
+	}, er, tr;
+	W.createPreloadedFile = tt, W.preloadFile = et, W.staticInit(), function() {
 		if (n.wasmMemory) T = n.wasmMemory;
 		else {
 			var e = n.INITIAL_MEMORY || 8388608;
@@ -1526,113 +1526,113 @@ async function I(e = {}) {
 		}
 		p();
 	}(), n.noExitRuntime && n.noExitRuntime, n.print && (l = n.print), n.printErr && (u = n.printErr), n.arguments && n.arguments, n.thisProgram && (a = n.thisProgram);
-	var tr = n.preInit;
-	if (tr) for (typeof tr == "function" && (n.preInit = tr = [tr]); tr.length > 0;) tr.shift()();
+	var nr = n.preInit;
+	if (nr) for (typeof nr == "function" && (n.preInit = nr = [nr]); nr.length > 0;) nr.shift()();
 	n.wasmMemory = T;
-	var nr, rr = {
+	var rr, ir = {
 		__syscall_chmod: function(e, n) {
 			try {
-				return e = Y.getStr(e), G.chmod(e, n), 0;
+				return e = J.getStr(e), W.chmod(e, n), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_faccessat: function(e, n, r, i) {
 			try {
-				if (n = Y.getStr(n), n = Y.calculateAt(e, n), r & -8) return -28;
-				var a = G.lookupPath(n, { follow: !0 }).node;
+				if (n = J.getStr(n), n = J.calculateAt(e, n), r & -8) return -28;
+				var a = W.lookupPath(n, { follow: !0 }).node;
 				if (!a) return -44;
 				var o = "";
-				return r & 4 && (o += "r"), r & 2 && (o += "w"), r & 1 && (o += "x"), o && G.nodePermissions(a, o) ? -2 : 0;
+				return r & 4 && (o += "r"), r & 2 && (o += "w"), r & 1 && (o += "x"), o && W.nodePermissions(a, o) ? -2 : 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_fchmod: function(e, n) {
 			try {
-				return G.fchmod(e, n), 0;
+				return W.fchmod(e, n), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_fchown32: function(e, n, r) {
 			try {
-				return G.fchown(e, n, r), 0;
+				return W.fchown(e, n, r), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_fcntl64: function(e, n, r) {
-			Y.varargs = r;
+			J.varargs = r;
 			try {
-				var i = Y.getStreamFromFD(e);
+				var i = J.getStreamFromFD(e);
 				switch (n) {
 					case 0:
-						var a = nt();
+						var a = rt();
 						if (a < 0) return -28;
-						for (; G.streams[a];) a++;
-						return G.dupStream(i, a).fd;
+						for (; W.streams[a];) a++;
+						return W.dupStream(i, a).fd;
 					case 1:
 					case 2: return 0;
 					case 3: return i.flags;
 					case 4:
-						var a = nt(), o = 289792;
+						var a = rt(), o = 289792;
 						return i.flags = i.flags & ~o | a & o, 0;
 					case 12:
-						var a = X(), s = 0;
-						return rt[a + s >> 1] = 2, 0;
+						var a = Y(), s = 0;
+						return it[a + s >> 1] = 2, 0;
 					case 13:
 					case 14: return 0;
 				}
 				return -28;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_fstat64: function(e, n) {
 			try {
-				return Y.writeStat(n, G.fstat(e));
+				return J.writeStat(n, W.fstat(e));
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_ftruncate64: function(e, n) {
-			n = at(n);
+			n = ot(n);
 			try {
-				return isNaN(n) ? -22 : (G.ftruncate(e, n), 0);
+				return isNaN(n) ? -22 : (W.ftruncate(e, n), 0);
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_getcwd: function(e, n) {
 			try {
 				if (!n) return -28;
-				var r = G.cwd(), i = N(r) + 1;
-				return n < i ? -68 : (ot(r, e, n), i);
+				var r = W.cwd(), i = N(r) + 1;
+				return n < i ? -68 : (st(r, e, n), i);
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
-		__syscall_geteuid32: Q,
+		__syscall_geteuid32: Z,
 		__syscall_ioctl: function(e, n, r) {
-			Y.varargs = r;
+			J.varargs = r;
 			try {
-				var i = Y.getStreamFromFD(e);
+				var i = J.getStreamFromFD(e);
 				switch (n) {
 					case 21509: return i.tty ? 0 : -59;
 					case 21505:
 						if (!i.tty) return -59;
 						if (i.tty.ops.ioctl_tcgets) {
-							var a = i.tty.ops.ioctl_tcgets(i), o = X();
-							K[o >> 2] = a.c_iflag || 0, K[o + 4 >> 2] = a.c_oflag || 0, K[o + 8 >> 2] = a.c_cflag || 0, K[o + 12 >> 2] = a.c_lflag || 0;
+							var a = i.tty.ops.ioctl_tcgets(i), o = Y();
+							G[o >> 2] = a.c_iflag || 0, G[o + 4 >> 2] = a.c_oflag || 0, G[o + 8 >> 2] = a.c_cflag || 0, G[o + 12 >> 2] = a.c_lflag || 0;
 							for (var s = 0; s < 32; s++) x[o + s + 17] = a.c_cc[s] || 0;
 						}
 						return 0;
@@ -1644,7 +1644,7 @@ async function I(e = {}) {
 					case 21508:
 						if (!i.tty) return -59;
 						if (i.tty.ops.ioctl_tcsets) {
-							for (var o = X(), c = K[o >> 2], l = K[o + 4 >> 2], u = K[o + 8 >> 2], d = K[o + 12 >> 2], f = [], s = 0; s < 32; s++) f.push(x[o + s + 17]);
+							for (var o = Y(), c = G[o >> 2], l = G[o + 4 >> 2], u = G[o + 8 >> 2], d = G[o + 12 >> 2], f = [], s = 0; s < 32; s++) f.push(x[o + s + 17]);
 							return i.tty.ops.ioctl_tcsets(i.tty, n, {
 								c_iflag: c,
 								c_oflag: l,
@@ -1656,18 +1656,18 @@ async function I(e = {}) {
 						return 0;
 					case 21519:
 						if (!i.tty) return -59;
-						var o = X();
-						return K[o >> 2] = 0, 0;
+						var o = Y();
+						return G[o >> 2] = 0, 0;
 					case 21520: return i.tty ? -28 : -59;
 					case 21537:
 					case 21531:
-						var o = X();
-						return G.ioctl(i, n, o);
+						var o = Y();
+						return W.ioctl(i, n, o);
 					case 21523:
 						if (!i.tty) return -59;
 						if (i.tty.ops.ioctl_tiocgwinsz) {
-							var p = i.tty.ops.ioctl_tiocgwinsz(i.tty), o = X();
-							rt[o >> 1] = p[0], rt[o + 2 >> 1] = p[1];
+							var p = i.tty.ops.ioctl_tiocgwinsz(i.tty), o = Y();
+							it[o >> 1] = p[0], it[o + 2 >> 1] = p[1];
 						}
 						return 0;
 					case 21524:
@@ -1675,211 +1675,211 @@ async function I(e = {}) {
 					default: return -28;
 				}
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_lstat64: function(e, n) {
 			try {
-				return e = Y.getStr(e), Y.writeStat(n, G.lstat(e));
+				return e = J.getStr(e), J.writeStat(n, W.lstat(e));
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_mkdirat: function(e, n, r) {
 			try {
-				return n = Y.getStr(n), n = Y.calculateAt(e, n), r &= ~Y.currentUmask, G.mkdir(n, r), 0;
+				return n = J.getStr(n), n = J.calculateAt(e, n), r &= ~J.currentUmask, W.mkdir(n, r), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_newfstatat: function(e, n, r, i) {
 			try {
-				n = Y.getStr(n);
+				n = J.getStr(n);
 				var a = i & 256, o = i & 4096;
-				return i &= -6401, n = Y.calculateAt(e, n, o), Y.writeStat(r, a ? G.lstat(n) : G.stat(n));
+				return i &= -6401, n = J.calculateAt(e, n, o), J.writeStat(r, a ? W.lstat(n) : W.stat(n));
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_openat: function(e, n, r, i) {
-			Y.varargs = i;
+			J.varargs = i;
 			try {
-				n = Y.getStr(n), n = Y.calculateAt(e, n);
-				var a = i ? nt() : 0;
-				return r & 64 && (a &= ~Y.currentUmask), G.open(n, r, a).fd;
+				n = J.getStr(n), n = J.calculateAt(e, n);
+				var a = i ? rt() : 0;
+				return r & 64 && (a &= ~J.currentUmask), W.open(n, r, a).fd;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_readlinkat: function(e, n, r, i) {
 			try {
-				if (n = Y.getStr(n), n = Y.calculateAt(e, n), i <= 0) return -28;
-				var a = G.readlink(n), o = Math.min(i, N(a)), s = x[r + o];
-				return ot(a, r, i + 1), x[r + o] = s, o;
+				if (n = J.getStr(n), n = J.calculateAt(e, n), i <= 0) return -28;
+				var a = W.readlink(n), o = Math.min(i, N(a)), s = x[r + o];
+				return st(a, r, i + 1), x[r + o] = s, o;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_rmdir: function(e) {
 			try {
-				return e = Y.getStr(e), G.rmdir(e), 0;
+				return e = J.getStr(e), W.rmdir(e), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_stat64: function(e, n) {
 			try {
-				return e = Y.getStr(e), Y.writeStat(n, G.stat(e));
+				return e = J.getStr(e), J.writeStat(n, W.stat(e));
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_unlinkat: function(e, n, r) {
 			try {
-				if (n = Y.getStr(n), n = Y.calculateAt(e, n), !r) G.unlink(n);
-				else if (r === 512) G.rmdir(n);
+				if (n = J.getStr(n), n = J.calculateAt(e, n), !r) W.unlink(n);
+				else if (r === 512) W.rmdir(n);
 				else return -28;
 				return 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		__syscall_utimensat: function(e, n, r, i) {
 			try {
 				var a = i & 256;
-				n = Y.getStr(n), n = Y.calculateAt(e, n, !0);
+				n = J.getStr(n), n = J.calculateAt(e, n, !0);
 				var o = Date.now(), s, c;
 				if (!r) c = s = o;
 				else {
 					function e(e) {
-						var n = K[e + 8 >> 2];
-						return n == 0x3fffffff ? o : n == 0x3ffffffe ? null : st(e) * 1e3 + Math.floor(n / 1e6);
+						var n = G[e + 8 >> 2];
+						return n == 0x3fffffff ? o : n == 0x3ffffffe ? null : ct(e) * 1e3 + Math.floor(n / 1e6);
 					}
 					s = e(r), c = e(r + 16);
 				}
-				return (c ?? s) !== null && G.utime(n, s, c, a), 0;
+				return (c ?? s) !== null && W.utime(n, s, c, a), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		_localtime_js: function(e, n) {
-			e = at(e);
+			e = ot(e);
 			var r = /* @__PURE__ */ new Date(e * 1e3);
 			if (isNaN(r.getTime())) return 1;
-			K[n >> 2] = r.getSeconds(), K[n + 4 >> 2] = r.getMinutes(), K[n + 8 >> 2] = r.getHours(), K[n + 12 >> 2] = r.getDate(), K[n + 16 >> 2] = r.getMonth(), K[n + 20 >> 2] = r.getFullYear() - 1900, K[n + 24 >> 2] = r.getDay();
-			var i = (((e) => e % 4 == 0 && (e % 100 != 0 || e % 400 == 0))(r.getFullYear()) ? ct : $)[r.getMonth()] + r.getDate() - 1 | 0;
-			K[n + 28 >> 2] = i, K[n + 36 >> 2] = -(r.getTimezoneOffset() * 60);
+			G[n >> 2] = r.getSeconds(), G[n + 4 >> 2] = r.getMinutes(), G[n + 8 >> 2] = r.getHours(), G[n + 12 >> 2] = r.getDate(), G[n + 16 >> 2] = r.getMonth(), G[n + 20 >> 2] = r.getFullYear() - 1900, G[n + 24 >> 2] = r.getDay();
+			var i = (((e) => e % 4 == 0 && (e % 100 != 0 || e % 400 == 0))(r.getFullYear()) ? lt : Q)[r.getMonth()] + r.getDate() - 1 | 0;
+			G[n + 28 >> 2] = i, G[n + 36 >> 2] = -(r.getTimezoneOffset() * 60);
 			var a = new Date(r.getFullYear(), 0, 1), o = new Date(r.getFullYear(), 6, 1).getTimezoneOffset(), s = a.getTimezoneOffset(), c = (o != s && r.getTimezoneOffset() == Math.min(s, o)) | 0;
-			return K[n + 32 >> 2] = c, 0;
+			return G[n + 32 >> 2] = c, 0;
 		},
 		_mmap_js: function(e, n, r, i, a, o, s) {
-			a = at(a);
+			a = ot(a);
 			try {
-				var c = Y.getStreamFromFD(i), l = G.mmap(c, e, a, n, r), u = l.ptr;
-				return K[o >> 2] = l.allocated, q[s >> 2] = u, 0;
+				var c = J.getStreamFromFD(i), l = W.mmap(c, e, a, n, r), u = l.ptr;
+				return G[o >> 2] = l.allocated, K[s >> 2] = u, 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
 		_munmap_js: function(e, n, r, i, a, o) {
-			o = at(o);
+			o = ot(o);
 			try {
-				var s = Y.getStreamFromFD(a);
-				r & 2 && Y.doMsync(e, s, n, i, o);
+				var s = J.getStreamFromFD(a);
+				r & 2 && J.doMsync(e, s, n, i, o);
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return -e.errno;
 			}
 		},
-		_tzset_js: lt,
+		_tzset_js: ut,
 		clock_time_get: function(e, n, r) {
-			if (n = at(n), !(e >= 0 && e <= 3)) return 28;
-			var i = e === 0 ? dt() : ut(), a = Math.round(i * 1e6);
-			return J[r >> 3] = BigInt(a), 0;
+			if (n = ot(n), !(e >= 0 && e <= 3)) return 28;
+			var i = e === 0 ? en() : dt(), a = Math.round(i * 1e6);
+			return q[r >> 3] = BigInt(a), 0;
 		},
-		emscripten_date_now: dt,
-		emscripten_get_heap_max: tn,
-		emscripten_get_now: ut,
-		emscripten_resize_heap: rn,
-		environ_get: sn,
-		environ_sizes_get: cn,
+		emscripten_date_now: en,
+		emscripten_get_heap_max: nn,
+		emscripten_get_now: dt,
+		emscripten_resize_heap: an,
+		environ_get: cn,
+		environ_sizes_get: ln,
 		fd_close: function(e) {
 			try {
-				var n = Y.getStreamFromFD(e);
-				return G.close(n), 0;
+				var n = J.getStreamFromFD(e);
+				return W.close(n), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return e.errno;
 			}
 		},
 		fd_fdstat_get: function(e, n) {
 			try {
-				var r = 0, i = 0, a = 0, o = Y.getStreamFromFD(e), s = o.tty ? 2 : G.isDir(o.mode) ? 3 : G.isLink(o.mode) ? 7 : 4;
-				return x[n] = s, rt[n + 2 >> 1] = a, J[n + 8 >> 3] = BigInt(r), J[n + 16 >> 3] = BigInt(i), 0;
+				var r = 0, i = 0, a = 0, o = J.getStreamFromFD(e), s = o.tty ? 2 : W.isDir(o.mode) ? 3 : W.isLink(o.mode) ? 7 : 4;
+				return x[n] = s, it[n + 2 >> 1] = a, q[n + 8 >> 3] = BigInt(r), q[n + 16 >> 3] = BigInt(i), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return e.errno;
 			}
 		},
 		fd_read: function(e, n, r, i) {
 			try {
-				var a = ln(Y.getStreamFromFD(e), n, r);
-				return q[i >> 2] = a, 0;
+				var a = un(J.getStreamFromFD(e), n, r);
+				return K[i >> 2] = a, 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return e.errno;
 			}
 		},
 		fd_seek: function(e, n, r, i) {
-			n = at(n);
+			n = ot(n);
 			try {
 				if (isNaN(n)) return 22;
-				var a = Y.getStreamFromFD(e);
-				return G.llseek(a, n, r), J[i >> 3] = BigInt(a.position), a.getdents && !n && r === 0 && (a.getdents = null), 0;
+				var a = J.getStreamFromFD(e);
+				return W.llseek(a, n, r), q[i >> 3] = BigInt(a.position), a.getdents && !n && r === 0 && (a.getdents = null), 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return e.errno;
 			}
 		},
 		fd_sync: function(e) {
 			try {
-				var n = Y.getStreamFromFD(e);
+				var n = J.getStreamFromFD(e);
 				return n.stream_ops?.fsync?.(n);
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return e.errno;
 			}
 		},
 		fd_write: function(e, n, r, i) {
 			try {
-				var a = un(Y.getStreamFromFD(e), n, r);
-				return q[i >> 2] = a, 0;
+				var a = dn(J.getStreamFromFD(e), n, r);
+				return K[i >> 2] = a, 0;
 			} catch (e) {
-				if (G === void 0 || e.name !== "ErrnoError") throw e;
+				if (W === void 0 || e.name !== "ErrnoError") throw e;
 				return e.errno;
 			}
 		},
 		memory: T
-	}, ir = await async function() {
+	}, $ = await async function() {
 		function e(e) {
-			return ir = e.exports, function(e) {
-				n._sqlite3__wasm_disposal_notifier = e.sqlite3__wasm_disposal_notifier, n._sqlite3_status64 = e.sqlite3_status64, n._sqlite3_status = e.sqlite3_status, n._sqlite3_db_status64 = e.sqlite3_db_status64, n._sqlite3_msize = e.sqlite3_msize, n._sqlite3_db_status = e.sqlite3_db_status, n._sqlite3_vfs_find = e.sqlite3_vfs_find, n._sqlite3_initialize = e.sqlite3_initialize, n._sqlite3_vfs_register = e.sqlite3_vfs_register, n._sqlite3_vfs_unregister = e.sqlite3_vfs_unregister, n._sqlite3_malloc = e.sqlite3_malloc, n._sqlite3_malloc64 = e.sqlite3_malloc64, n._sqlite3_free = e.sqlite3_free, n._sqlite3_realloc = e.sqlite3_realloc, n._sqlite3_realloc64 = e.sqlite3_realloc64, n._sqlite3_value_text = e.sqlite3_value_text, n._sqlite3_randomness = e.sqlite3_randomness, n._sqlite3_stricmp = e.sqlite3_stricmp, n._sqlite3_strnicmp = e.sqlite3_strnicmp, n._sqlite3_uri_parameter = e.sqlite3_uri_parameter, n._sqlite3_uri_boolean = e.sqlite3_uri_boolean, n._sqlite3_serialize = e.sqlite3_serialize, n._sqlite3_prepare_v2 = e.sqlite3_prepare_v2, n._sqlite3_step = e.sqlite3_step, n._sqlite3_column_int64 = e.sqlite3_column_int64, n._sqlite3_reset = e.sqlite3_reset, n._sqlite3_exec = e.sqlite3_exec, n._sqlite3_column_int = e.sqlite3_column_int, n._sqlite3_finalize = e.sqlite3_finalize, n._sqlite3_file_control = e.sqlite3_file_control, n._sqlite3_column_name = e.sqlite3_column_name, n._sqlite3_column_text = e.sqlite3_column_text, n._sqlite3_column_type = e.sqlite3_column_type, n._sqlite3_errmsg = e.sqlite3_errmsg, n._sqlite3_deserialize = e.sqlite3_deserialize, n._sqlite3_backup_init = e.sqlite3_backup_init, n._sqlite3_backup_step = e.sqlite3_backup_step, n._sqlite3_backup_finish = e.sqlite3_backup_finish, n._sqlite3_backup_remaining = e.sqlite3_backup_remaining, n._sqlite3_backup_pagecount = e.sqlite3_backup_pagecount, n._sqlite3_clear_bindings = e.sqlite3_clear_bindings, n._sqlite3_value_blob = e.sqlite3_value_blob, n._sqlite3_value_bytes = e.sqlite3_value_bytes, n._sqlite3_value_double = e.sqlite3_value_double, n._sqlite3_value_int = e.sqlite3_value_int, n._sqlite3_value_int64 = e.sqlite3_value_int64, n._sqlite3_value_subtype = e.sqlite3_value_subtype, n._sqlite3_value_pointer = e.sqlite3_value_pointer, n._sqlite3_value_type = e.sqlite3_value_type, n._sqlite3_value_nochange = e.sqlite3_value_nochange, n._sqlite3_value_frombind = e.sqlite3_value_frombind, n._sqlite3_value_dup = e.sqlite3_value_dup, n._sqlite3_value_free = e.sqlite3_value_free, n._sqlite3_result_blob = e.sqlite3_result_blob, n._sqlite3_result_error_toobig = e.sqlite3_result_error_toobig, n._sqlite3_result_error_nomem = e.sqlite3_result_error_nomem, n._sqlite3_result_double = e.sqlite3_result_double, n._sqlite3_result_error = e.sqlite3_result_error, n._sqlite3_result_int = e.sqlite3_result_int, n._sqlite3_result_int64 = e.sqlite3_result_int64, n._sqlite3_result_null = e.sqlite3_result_null, n._sqlite3_result_pointer = e.sqlite3_result_pointer, n._sqlite3_result_subtype = e.sqlite3_result_subtype, n._sqlite3_result_text = e.sqlite3_result_text, n._sqlite3_result_zeroblob = e.sqlite3_result_zeroblob, n._sqlite3_result_zeroblob64 = e.sqlite3_result_zeroblob64, n._sqlite3_result_error_code = e.sqlite3_result_error_code, n._sqlite3_user_data = e.sqlite3_user_data, n._sqlite3_context_db_handle = e.sqlite3_context_db_handle, n._sqlite3_vtab_nochange = e.sqlite3_vtab_nochange, n._sqlite3_vtab_in_first = e.sqlite3_vtab_in_first, n._sqlite3_vtab_in_next = e.sqlite3_vtab_in_next, n._sqlite3_aggregate_context = e.sqlite3_aggregate_context, n._sqlite3_get_auxdata = e.sqlite3_get_auxdata, n._sqlite3_set_auxdata = e.sqlite3_set_auxdata, n._sqlite3_column_count = e.sqlite3_column_count, n._sqlite3_data_count = e.sqlite3_data_count, n._sqlite3_column_blob = e.sqlite3_column_blob, n._sqlite3_column_bytes = e.sqlite3_column_bytes, n._sqlite3_column_double = e.sqlite3_column_double, n._sqlite3_column_value = e.sqlite3_column_value, n._sqlite3_column_decltype = e.sqlite3_column_decltype, n._sqlite3_column_database_name = e.sqlite3_column_database_name, n._sqlite3_column_table_name = e.sqlite3_column_table_name, n._sqlite3_column_origin_name = e.sqlite3_column_origin_name, n._sqlite3_bind_blob = e.sqlite3_bind_blob, n._sqlite3_bind_double = e.sqlite3_bind_double, n._sqlite3_bind_int = e.sqlite3_bind_int, n._sqlite3_bind_int64 = e.sqlite3_bind_int64, n._sqlite3_bind_null = e.sqlite3_bind_null, n._sqlite3_bind_pointer = e.sqlite3_bind_pointer, n._sqlite3_bind_text = e.sqlite3_bind_text, n._sqlite3_bind_zeroblob = e.sqlite3_bind_zeroblob, n._sqlite3_bind_parameter_count = e.sqlite3_bind_parameter_count, n._sqlite3_bind_parameter_name = e.sqlite3_bind_parameter_name, n._sqlite3_bind_parameter_index = e.sqlite3_bind_parameter_index, n._sqlite3_db_handle = e.sqlite3_db_handle, n._sqlite3_stmt_readonly = e.sqlite3_stmt_readonly, n._sqlite3_stmt_isexplain = e.sqlite3_stmt_isexplain, n._sqlite3_stmt_explain = e.sqlite3_stmt_explain, n._sqlite3_stmt_busy = e.sqlite3_stmt_busy, n._sqlite3_next_stmt = e.sqlite3_next_stmt, n._sqlite3_stmt_status = e.sqlite3_stmt_status, n._sqlite3_sql = e.sqlite3_sql, n._sqlite3_expanded_sql = e.sqlite3_expanded_sql, n._sqlite3_preupdate_old = e.sqlite3_preupdate_old, n._sqlite3_preupdate_count = e.sqlite3_preupdate_count, n._sqlite3_preupdate_depth = e.sqlite3_preupdate_depth, n._sqlite3_preupdate_blobwrite = e.sqlite3_preupdate_blobwrite, n._sqlite3_preupdate_new = e.sqlite3_preupdate_new, n._sqlite3_value_numeric_type = e.sqlite3_value_numeric_type, n._sqlite3_set_authorizer = e.sqlite3_set_authorizer, n._sqlite3_strglob = e.sqlite3_strglob, n._sqlite3_strlike = e.sqlite3_strlike, n._sqlite3_auto_extension = e.sqlite3_auto_extension, n._sqlite3_cancel_auto_extension = e.sqlite3_cancel_auto_extension, n._sqlite3_reset_auto_extension = e.sqlite3_reset_auto_extension, n._sqlite3_prepare_v3 = e.sqlite3_prepare_v3, n._sqlite3_create_module = e.sqlite3_create_module, n._sqlite3_create_module_v2 = e.sqlite3_create_module_v2, n._sqlite3_drop_modules = e.sqlite3_drop_modules, n._sqlite3_declare_vtab = e.sqlite3_declare_vtab, n._sqlite3_vtab_on_conflict = e.sqlite3_vtab_on_conflict, n._sqlite3_vtab_collation = e.sqlite3_vtab_collation, n._sqlite3_vtab_in = e.sqlite3_vtab_in, n._sqlite3_vtab_rhs_value = e.sqlite3_vtab_rhs_value, n._sqlite3_vtab_distinct = e.sqlite3_vtab_distinct, n._sqlite3_keyword_name = e.sqlite3_keyword_name, n._sqlite3_keyword_count = e.sqlite3_keyword_count, n._sqlite3_keyword_check = e.sqlite3_keyword_check, n._sqlite3_complete = e.sqlite3_complete, n._sqlite3_libversion = e.sqlite3_libversion, n._sqlite3_libversion_number = e.sqlite3_libversion_number, n._sqlite3_shutdown = e.sqlite3_shutdown, n._sqlite3_last_insert_rowid = e.sqlite3_last_insert_rowid, n._sqlite3_set_last_insert_rowid = e.sqlite3_set_last_insert_rowid, n._sqlite3_changes64 = e.sqlite3_changes64, n._sqlite3_changes = e.sqlite3_changes, n._sqlite3_total_changes64 = e.sqlite3_total_changes64, n._sqlite3_total_changes = e.sqlite3_total_changes, n._sqlite3_txn_state = e.sqlite3_txn_state, n._sqlite3_close_v2 = e.sqlite3_close_v2, n._sqlite3_busy_handler = e.sqlite3_busy_handler, n._sqlite3_progress_handler = e.sqlite3_progress_handler, n._sqlite3_busy_timeout = e.sqlite3_busy_timeout, n._sqlite3_interrupt = e.sqlite3_interrupt, n._sqlite3_is_interrupted = e.sqlite3_is_interrupted, n._sqlite3_create_function = e.sqlite3_create_function, n._sqlite3_create_function_v2 = e.sqlite3_create_function_v2, n._sqlite3_create_window_function = e.sqlite3_create_window_function, n._sqlite3_overload_function = e.sqlite3_overload_function, n._sqlite3_trace_v2 = e.sqlite3_trace_v2, n._sqlite3_commit_hook = e.sqlite3_commit_hook, n._sqlite3_update_hook = e.sqlite3_update_hook, n._sqlite3_rollback_hook = e.sqlite3_rollback_hook, n._sqlite3_preupdate_hook = e.sqlite3_preupdate_hook, n._sqlite3_set_errmsg = e.sqlite3_set_errmsg, n._sqlite3_error_offset = e.sqlite3_error_offset, n._sqlite3_errcode = e.sqlite3_errcode, n._sqlite3_extended_errcode = e.sqlite3_extended_errcode, n._sqlite3_errstr = e.sqlite3_errstr, n._sqlite3_limit = e.sqlite3_limit, n._sqlite3_open = e.sqlite3_open, n._sqlite3_open_v2 = e.sqlite3_open_v2, n._sqlite3_create_collation = e.sqlite3_create_collation, n._sqlite3_create_collation_v2 = e.sqlite3_create_collation_v2, n._sqlite3_collation_needed = e.sqlite3_collation_needed, n._sqlite3_get_autocommit = e.sqlite3_get_autocommit, n._sqlite3_table_column_metadata = e.sqlite3_table_column_metadata, n._sqlite3_extended_result_codes = e.sqlite3_extended_result_codes, n._sqlite3_uri_key = e.sqlite3_uri_key, n._sqlite3_uri_int64 = e.sqlite3_uri_int64, n._sqlite3_db_name = e.sqlite3_db_name, n._sqlite3_db_filename = e.sqlite3_db_filename, n._sqlite3_db_readonly = e.sqlite3_db_readonly, n._sqlite3_compileoption_used = e.sqlite3_compileoption_used, n._sqlite3_compileoption_get = e.sqlite3_compileoption_get, n._sqlite3session_diff = e.sqlite3session_diff, n._sqlite3session_attach = e.sqlite3session_attach, n._sqlite3session_create = e.sqlite3session_create, n._sqlite3session_delete = e.sqlite3session_delete, n._sqlite3session_table_filter = e.sqlite3session_table_filter, n._sqlite3session_changeset = e.sqlite3session_changeset, n._sqlite3session_changeset_strm = e.sqlite3session_changeset_strm, n._sqlite3session_patchset_strm = e.sqlite3session_patchset_strm, n._sqlite3session_patchset = e.sqlite3session_patchset, n._sqlite3session_enable = e.sqlite3session_enable, n._sqlite3session_indirect = e.sqlite3session_indirect, n._sqlite3session_isempty = e.sqlite3session_isempty, n._sqlite3session_memory_used = e.sqlite3session_memory_used, n._sqlite3session_object_config = e.sqlite3session_object_config, n._sqlite3session_changeset_size = e.sqlite3session_changeset_size, n._sqlite3changeset_start = e.sqlite3changeset_start, n._sqlite3changeset_start_v2 = e.sqlite3changeset_start_v2, n._sqlite3changeset_start_strm = e.sqlite3changeset_start_strm, n._sqlite3changeset_start_v2_strm = e.sqlite3changeset_start_v2_strm, n._sqlite3changeset_next = e.sqlite3changeset_next, n._sqlite3changeset_op = e.sqlite3changeset_op, n._sqlite3changeset_pk = e.sqlite3changeset_pk, n._sqlite3changeset_old = e.sqlite3changeset_old, n._sqlite3changeset_new = e.sqlite3changeset_new, n._sqlite3changeset_conflict = e.sqlite3changeset_conflict, n._sqlite3changeset_fk_conflicts = e.sqlite3changeset_fk_conflicts, n._sqlite3changeset_finalize = e.sqlite3changeset_finalize, n._sqlite3changeset_invert = e.sqlite3changeset_invert, n._sqlite3changeset_invert_strm = e.sqlite3changeset_invert_strm, n._sqlite3changeset_apply_v2 = e.sqlite3changeset_apply_v2, n._sqlite3changeset_apply_v3 = e.sqlite3changeset_apply_v3, n._sqlite3changeset_apply = e.sqlite3changeset_apply, n._sqlite3changeset_apply_v3_strm = e.sqlite3changeset_apply_v3_strm, n._sqlite3changeset_apply_v2_strm = e.sqlite3changeset_apply_v2_strm, n._sqlite3changeset_apply_strm = e.sqlite3changeset_apply_strm, n._sqlite3changegroup_new = e.sqlite3changegroup_new, n._sqlite3changegroup_add = e.sqlite3changegroup_add, n._sqlite3changegroup_output = e.sqlite3changegroup_output, n._sqlite3changegroup_add_strm = e.sqlite3changegroup_add_strm, n._sqlite3changegroup_output_strm = e.sqlite3changegroup_output_strm, n._sqlite3changegroup_delete = e.sqlite3changegroup_delete, n._sqlite3changeset_concat = e.sqlite3changeset_concat, n._sqlite3changeset_concat_strm = e.sqlite3changeset_concat_strm, n._sqlite3session_config = e.sqlite3session_config, n._sqlite3_sourceid = e.sqlite3_sourceid, n._sqlite3__wasm_pstack_ptr = e.sqlite3__wasm_pstack_ptr, n._sqlite3__wasm_pstack_restore = e.sqlite3__wasm_pstack_restore, n._sqlite3__wasm_pstack_alloc = e.sqlite3__wasm_pstack_alloc, n._sqlite3__wasm_pstack_remaining = e.sqlite3__wasm_pstack_remaining, n._sqlite3__wasm_pstack_quota = e.sqlite3__wasm_pstack_quota, n._sqlite3__wasm_test_struct = e.sqlite3__wasm_test_struct, n._sqlite3__wasm_enum_json = e.sqlite3__wasm_enum_json, n._sqlite3__wasm_vfs_unlink = e.sqlite3__wasm_vfs_unlink, n._sqlite3__wasm_db_vfs = e.sqlite3__wasm_db_vfs, n._sqlite3__wasm_db_reset = e.sqlite3__wasm_db_reset, n._sqlite3__wasm_db_export_chunked = e.sqlite3__wasm_db_export_chunked, n._sqlite3__wasm_db_serialize = e.sqlite3__wasm_db_serialize, n._sqlite3__wasm_vfs_create_file = e.sqlite3__wasm_vfs_create_file, n._sqlite3__wasm_posix_create_file = e.sqlite3__wasm_posix_create_file, n._sqlite3__wasm_kvvfsMakeKey = e.sqlite3__wasm_kvvfsMakeKey, n._sqlite3__wasm_kvvfs_methods = e.sqlite3__wasm_kvvfs_methods, n._sqlite3__wasm_vtab_config = e.sqlite3__wasm_vtab_config, n._sqlite3__wasm_db_config_ip = e.sqlite3__wasm_db_config_ip, n._sqlite3__wasm_db_config_pii = e.sqlite3__wasm_db_config_pii, n._sqlite3__wasm_db_config_s = e.sqlite3__wasm_db_config_s, n._sqlite3__wasm_config_i = e.sqlite3__wasm_config_i, n._sqlite3__wasm_config_ii = e.sqlite3__wasm_config_ii, n._sqlite3__wasm_config_j = e.sqlite3__wasm_config_j, n._sqlite3__wasm_qfmt_token = e.sqlite3__wasm_qfmt_token, n._sqlite3__wasm_kvvfs_decode = e.sqlite3__wasm_kvvfs_decode, n._sqlite3__wasm_kvvfs_encode = e.sqlite3__wasm_kvvfs_encode, n._sqlite3__wasm_init_wasmfs = e.sqlite3__wasm_init_wasmfs, n._sqlite3__wasm_test_intptr = e.sqlite3__wasm_test_intptr, n._sqlite3__wasm_test_voidptr = e.sqlite3__wasm_test_voidptr, n._sqlite3__wasm_test_int64_max = e.sqlite3__wasm_test_int64_max, n._sqlite3__wasm_test_int64_min = e.sqlite3__wasm_test_int64_min, n._sqlite3__wasm_test_int64_times2 = e.sqlite3__wasm_test_int64_times2, n._sqlite3__wasm_test_int64_minmax = e.sqlite3__wasm_test_int64_minmax, n._sqlite3__wasm_test_int64ptr = e.sqlite3__wasm_test_int64ptr, n._sqlite3__wasm_test_stack_overflow = e.sqlite3__wasm_test_stack_overflow, n._sqlite3__wasm_test_str_hello = e.sqlite3__wasm_test_str_hello, n._sqlite3__wasm_SQLTester_strglob = e.sqlite3__wasm_SQLTester_strglob, n._malloc = e.malloc, n._free = e.free, n._realloc = e.realloc, nr = e.emscripten_builtin_memalign, e.setThrew, e._emscripten_stack_restore, e._emscripten_stack_alloc, e.emscripten_stack_get_current, e.__indirect_function_table;
-			}(ir), ir;
+			return $ = e.exports, function(e) {
+				n._sqlite3__wasm_disposal_notifier = e.sqlite3__wasm_disposal_notifier, n._sqlite3_status64 = e.sqlite3_status64, n._sqlite3_status = e.sqlite3_status, n._sqlite3_db_status64 = e.sqlite3_db_status64, n._sqlite3_msize = e.sqlite3_msize, n._sqlite3_db_status = e.sqlite3_db_status, n._sqlite3_vfs_find = e.sqlite3_vfs_find, n._sqlite3_initialize = e.sqlite3_initialize, n._sqlite3_vfs_register = e.sqlite3_vfs_register, n._sqlite3_vfs_unregister = e.sqlite3_vfs_unregister, n._sqlite3_malloc = e.sqlite3_malloc, n._sqlite3_malloc64 = e.sqlite3_malloc64, n._sqlite3_free = e.sqlite3_free, n._sqlite3_realloc = e.sqlite3_realloc, n._sqlite3_realloc64 = e.sqlite3_realloc64, n._sqlite3_value_text = e.sqlite3_value_text, n._sqlite3_randomness = e.sqlite3_randomness, n._sqlite3_stricmp = e.sqlite3_stricmp, n._sqlite3_strnicmp = e.sqlite3_strnicmp, n._sqlite3_uri_parameter = e.sqlite3_uri_parameter, n._sqlite3_uri_boolean = e.sqlite3_uri_boolean, n._sqlite3_serialize = e.sqlite3_serialize, n._sqlite3_prepare_v2 = e.sqlite3_prepare_v2, n._sqlite3_step = e.sqlite3_step, n._sqlite3_column_int64 = e.sqlite3_column_int64, n._sqlite3_reset = e.sqlite3_reset, n._sqlite3_exec = e.sqlite3_exec, n._sqlite3_column_int = e.sqlite3_column_int, n._sqlite3_finalize = e.sqlite3_finalize, n._sqlite3_file_control = e.sqlite3_file_control, n._sqlite3_column_name = e.sqlite3_column_name, n._sqlite3_column_text = e.sqlite3_column_text, n._sqlite3_column_type = e.sqlite3_column_type, n._sqlite3_errmsg = e.sqlite3_errmsg, n._sqlite3_deserialize = e.sqlite3_deserialize, n._sqlite3_backup_init = e.sqlite3_backup_init, n._sqlite3_backup_step = e.sqlite3_backup_step, n._sqlite3_backup_finish = e.sqlite3_backup_finish, n._sqlite3_backup_remaining = e.sqlite3_backup_remaining, n._sqlite3_backup_pagecount = e.sqlite3_backup_pagecount, n._sqlite3_clear_bindings = e.sqlite3_clear_bindings, n._sqlite3_value_blob = e.sqlite3_value_blob, n._sqlite3_value_bytes = e.sqlite3_value_bytes, n._sqlite3_value_double = e.sqlite3_value_double, n._sqlite3_value_int = e.sqlite3_value_int, n._sqlite3_value_int64 = e.sqlite3_value_int64, n._sqlite3_value_subtype = e.sqlite3_value_subtype, n._sqlite3_value_pointer = e.sqlite3_value_pointer, n._sqlite3_value_type = e.sqlite3_value_type, n._sqlite3_value_nochange = e.sqlite3_value_nochange, n._sqlite3_value_frombind = e.sqlite3_value_frombind, n._sqlite3_value_dup = e.sqlite3_value_dup, n._sqlite3_value_free = e.sqlite3_value_free, n._sqlite3_result_blob = e.sqlite3_result_blob, n._sqlite3_result_error_toobig = e.sqlite3_result_error_toobig, n._sqlite3_result_error_nomem = e.sqlite3_result_error_nomem, n._sqlite3_result_double = e.sqlite3_result_double, n._sqlite3_result_error = e.sqlite3_result_error, n._sqlite3_result_int = e.sqlite3_result_int, n._sqlite3_result_int64 = e.sqlite3_result_int64, n._sqlite3_result_null = e.sqlite3_result_null, n._sqlite3_result_pointer = e.sqlite3_result_pointer, n._sqlite3_result_subtype = e.sqlite3_result_subtype, n._sqlite3_result_text = e.sqlite3_result_text, n._sqlite3_result_zeroblob = e.sqlite3_result_zeroblob, n._sqlite3_result_zeroblob64 = e.sqlite3_result_zeroblob64, n._sqlite3_result_error_code = e.sqlite3_result_error_code, n._sqlite3_user_data = e.sqlite3_user_data, n._sqlite3_context_db_handle = e.sqlite3_context_db_handle, n._sqlite3_vtab_nochange = e.sqlite3_vtab_nochange, n._sqlite3_vtab_in_first = e.sqlite3_vtab_in_first, n._sqlite3_vtab_in_next = e.sqlite3_vtab_in_next, n._sqlite3_aggregate_context = e.sqlite3_aggregate_context, n._sqlite3_get_auxdata = e.sqlite3_get_auxdata, n._sqlite3_set_auxdata = e.sqlite3_set_auxdata, n._sqlite3_column_count = e.sqlite3_column_count, n._sqlite3_data_count = e.sqlite3_data_count, n._sqlite3_column_blob = e.sqlite3_column_blob, n._sqlite3_column_bytes = e.sqlite3_column_bytes, n._sqlite3_column_double = e.sqlite3_column_double, n._sqlite3_column_value = e.sqlite3_column_value, n._sqlite3_column_decltype = e.sqlite3_column_decltype, n._sqlite3_column_database_name = e.sqlite3_column_database_name, n._sqlite3_column_table_name = e.sqlite3_column_table_name, n._sqlite3_column_origin_name = e.sqlite3_column_origin_name, n._sqlite3_bind_blob = e.sqlite3_bind_blob, n._sqlite3_bind_double = e.sqlite3_bind_double, n._sqlite3_bind_int = e.sqlite3_bind_int, n._sqlite3_bind_int64 = e.sqlite3_bind_int64, n._sqlite3_bind_null = e.sqlite3_bind_null, n._sqlite3_bind_pointer = e.sqlite3_bind_pointer, n._sqlite3_bind_text = e.sqlite3_bind_text, n._sqlite3_bind_zeroblob = e.sqlite3_bind_zeroblob, n._sqlite3_bind_parameter_count = e.sqlite3_bind_parameter_count, n._sqlite3_bind_parameter_name = e.sqlite3_bind_parameter_name, n._sqlite3_bind_parameter_index = e.sqlite3_bind_parameter_index, n._sqlite3_db_handle = e.sqlite3_db_handle, n._sqlite3_stmt_readonly = e.sqlite3_stmt_readonly, n._sqlite3_stmt_isexplain = e.sqlite3_stmt_isexplain, n._sqlite3_stmt_explain = e.sqlite3_stmt_explain, n._sqlite3_stmt_busy = e.sqlite3_stmt_busy, n._sqlite3_next_stmt = e.sqlite3_next_stmt, n._sqlite3_stmt_status = e.sqlite3_stmt_status, n._sqlite3_sql = e.sqlite3_sql, n._sqlite3_expanded_sql = e.sqlite3_expanded_sql, n._sqlite3_preupdate_old = e.sqlite3_preupdate_old, n._sqlite3_preupdate_count = e.sqlite3_preupdate_count, n._sqlite3_preupdate_depth = e.sqlite3_preupdate_depth, n._sqlite3_preupdate_blobwrite = e.sqlite3_preupdate_blobwrite, n._sqlite3_preupdate_new = e.sqlite3_preupdate_new, n._sqlite3_value_numeric_type = e.sqlite3_value_numeric_type, n._sqlite3_set_authorizer = e.sqlite3_set_authorizer, n._sqlite3_strglob = e.sqlite3_strglob, n._sqlite3_strlike = e.sqlite3_strlike, n._sqlite3_auto_extension = e.sqlite3_auto_extension, n._sqlite3_cancel_auto_extension = e.sqlite3_cancel_auto_extension, n._sqlite3_reset_auto_extension = e.sqlite3_reset_auto_extension, n._sqlite3_prepare_v3 = e.sqlite3_prepare_v3, n._sqlite3_create_module = e.sqlite3_create_module, n._sqlite3_create_module_v2 = e.sqlite3_create_module_v2, n._sqlite3_drop_modules = e.sqlite3_drop_modules, n._sqlite3_declare_vtab = e.sqlite3_declare_vtab, n._sqlite3_vtab_on_conflict = e.sqlite3_vtab_on_conflict, n._sqlite3_vtab_collation = e.sqlite3_vtab_collation, n._sqlite3_vtab_in = e.sqlite3_vtab_in, n._sqlite3_vtab_rhs_value = e.sqlite3_vtab_rhs_value, n._sqlite3_vtab_distinct = e.sqlite3_vtab_distinct, n._sqlite3_keyword_name = e.sqlite3_keyword_name, n._sqlite3_keyword_count = e.sqlite3_keyword_count, n._sqlite3_keyword_check = e.sqlite3_keyword_check, n._sqlite3_complete = e.sqlite3_complete, n._sqlite3_libversion = e.sqlite3_libversion, n._sqlite3_libversion_number = e.sqlite3_libversion_number, n._sqlite3_shutdown = e.sqlite3_shutdown, n._sqlite3_last_insert_rowid = e.sqlite3_last_insert_rowid, n._sqlite3_set_last_insert_rowid = e.sqlite3_set_last_insert_rowid, n._sqlite3_changes64 = e.sqlite3_changes64, n._sqlite3_changes = e.sqlite3_changes, n._sqlite3_total_changes64 = e.sqlite3_total_changes64, n._sqlite3_total_changes = e.sqlite3_total_changes, n._sqlite3_txn_state = e.sqlite3_txn_state, n._sqlite3_close_v2 = e.sqlite3_close_v2, n._sqlite3_busy_handler = e.sqlite3_busy_handler, n._sqlite3_progress_handler = e.sqlite3_progress_handler, n._sqlite3_busy_timeout = e.sqlite3_busy_timeout, n._sqlite3_interrupt = e.sqlite3_interrupt, n._sqlite3_is_interrupted = e.sqlite3_is_interrupted, n._sqlite3_create_function = e.sqlite3_create_function, n._sqlite3_create_function_v2 = e.sqlite3_create_function_v2, n._sqlite3_create_window_function = e.sqlite3_create_window_function, n._sqlite3_overload_function = e.sqlite3_overload_function, n._sqlite3_trace_v2 = e.sqlite3_trace_v2, n._sqlite3_commit_hook = e.sqlite3_commit_hook, n._sqlite3_update_hook = e.sqlite3_update_hook, n._sqlite3_rollback_hook = e.sqlite3_rollback_hook, n._sqlite3_preupdate_hook = e.sqlite3_preupdate_hook, n._sqlite3_set_errmsg = e.sqlite3_set_errmsg, n._sqlite3_error_offset = e.sqlite3_error_offset, n._sqlite3_errcode = e.sqlite3_errcode, n._sqlite3_extended_errcode = e.sqlite3_extended_errcode, n._sqlite3_errstr = e.sqlite3_errstr, n._sqlite3_limit = e.sqlite3_limit, n._sqlite3_open = e.sqlite3_open, n._sqlite3_open_v2 = e.sqlite3_open_v2, n._sqlite3_create_collation = e.sqlite3_create_collation, n._sqlite3_create_collation_v2 = e.sqlite3_create_collation_v2, n._sqlite3_collation_needed = e.sqlite3_collation_needed, n._sqlite3_get_autocommit = e.sqlite3_get_autocommit, n._sqlite3_table_column_metadata = e.sqlite3_table_column_metadata, n._sqlite3_extended_result_codes = e.sqlite3_extended_result_codes, n._sqlite3_uri_key = e.sqlite3_uri_key, n._sqlite3_uri_int64 = e.sqlite3_uri_int64, n._sqlite3_db_name = e.sqlite3_db_name, n._sqlite3_db_filename = e.sqlite3_db_filename, n._sqlite3_db_readonly = e.sqlite3_db_readonly, n._sqlite3_compileoption_used = e.sqlite3_compileoption_used, n._sqlite3_compileoption_get = e.sqlite3_compileoption_get, n._sqlite3session_diff = e.sqlite3session_diff, n._sqlite3session_attach = e.sqlite3session_attach, n._sqlite3session_create = e.sqlite3session_create, n._sqlite3session_delete = e.sqlite3session_delete, n._sqlite3session_table_filter = e.sqlite3session_table_filter, n._sqlite3session_changeset = e.sqlite3session_changeset, n._sqlite3session_changeset_strm = e.sqlite3session_changeset_strm, n._sqlite3session_patchset_strm = e.sqlite3session_patchset_strm, n._sqlite3session_patchset = e.sqlite3session_patchset, n._sqlite3session_enable = e.sqlite3session_enable, n._sqlite3session_indirect = e.sqlite3session_indirect, n._sqlite3session_isempty = e.sqlite3session_isempty, n._sqlite3session_memory_used = e.sqlite3session_memory_used, n._sqlite3session_object_config = e.sqlite3session_object_config, n._sqlite3session_changeset_size = e.sqlite3session_changeset_size, n._sqlite3changeset_start = e.sqlite3changeset_start, n._sqlite3changeset_start_v2 = e.sqlite3changeset_start_v2, n._sqlite3changeset_start_strm = e.sqlite3changeset_start_strm, n._sqlite3changeset_start_v2_strm = e.sqlite3changeset_start_v2_strm, n._sqlite3changeset_next = e.sqlite3changeset_next, n._sqlite3changeset_op = e.sqlite3changeset_op, n._sqlite3changeset_pk = e.sqlite3changeset_pk, n._sqlite3changeset_old = e.sqlite3changeset_old, n._sqlite3changeset_new = e.sqlite3changeset_new, n._sqlite3changeset_conflict = e.sqlite3changeset_conflict, n._sqlite3changeset_fk_conflicts = e.sqlite3changeset_fk_conflicts, n._sqlite3changeset_finalize = e.sqlite3changeset_finalize, n._sqlite3changeset_invert = e.sqlite3changeset_invert, n._sqlite3changeset_invert_strm = e.sqlite3changeset_invert_strm, n._sqlite3changeset_apply_v2 = e.sqlite3changeset_apply_v2, n._sqlite3changeset_apply_v3 = e.sqlite3changeset_apply_v3, n._sqlite3changeset_apply = e.sqlite3changeset_apply, n._sqlite3changeset_apply_v3_strm = e.sqlite3changeset_apply_v3_strm, n._sqlite3changeset_apply_v2_strm = e.sqlite3changeset_apply_v2_strm, n._sqlite3changeset_apply_strm = e.sqlite3changeset_apply_strm, n._sqlite3changegroup_new = e.sqlite3changegroup_new, n._sqlite3changegroup_add = e.sqlite3changegroup_add, n._sqlite3changegroup_output = e.sqlite3changegroup_output, n._sqlite3changegroup_add_strm = e.sqlite3changegroup_add_strm, n._sqlite3changegroup_output_strm = e.sqlite3changegroup_output_strm, n._sqlite3changegroup_delete = e.sqlite3changegroup_delete, n._sqlite3changeset_concat = e.sqlite3changeset_concat, n._sqlite3changeset_concat_strm = e.sqlite3changeset_concat_strm, n._sqlite3session_config = e.sqlite3session_config, n._sqlite3_sourceid = e.sqlite3_sourceid, n._sqlite3__wasm_pstack_ptr = e.sqlite3__wasm_pstack_ptr, n._sqlite3__wasm_pstack_restore = e.sqlite3__wasm_pstack_restore, n._sqlite3__wasm_pstack_alloc = e.sqlite3__wasm_pstack_alloc, n._sqlite3__wasm_pstack_remaining = e.sqlite3__wasm_pstack_remaining, n._sqlite3__wasm_pstack_quota = e.sqlite3__wasm_pstack_quota, n._sqlite3__wasm_test_struct = e.sqlite3__wasm_test_struct, n._sqlite3__wasm_enum_json = e.sqlite3__wasm_enum_json, n._sqlite3__wasm_vfs_unlink = e.sqlite3__wasm_vfs_unlink, n._sqlite3__wasm_db_vfs = e.sqlite3__wasm_db_vfs, n._sqlite3__wasm_db_reset = e.sqlite3__wasm_db_reset, n._sqlite3__wasm_db_export_chunked = e.sqlite3__wasm_db_export_chunked, n._sqlite3__wasm_db_serialize = e.sqlite3__wasm_db_serialize, n._sqlite3__wasm_vfs_create_file = e.sqlite3__wasm_vfs_create_file, n._sqlite3__wasm_posix_create_file = e.sqlite3__wasm_posix_create_file, n._sqlite3__wasm_kvvfsMakeKey = e.sqlite3__wasm_kvvfsMakeKey, n._sqlite3__wasm_kvvfs_methods = e.sqlite3__wasm_kvvfs_methods, n._sqlite3__wasm_vtab_config = e.sqlite3__wasm_vtab_config, n._sqlite3__wasm_db_config_ip = e.sqlite3__wasm_db_config_ip, n._sqlite3__wasm_db_config_pii = e.sqlite3__wasm_db_config_pii, n._sqlite3__wasm_db_config_s = e.sqlite3__wasm_db_config_s, n._sqlite3__wasm_config_i = e.sqlite3__wasm_config_i, n._sqlite3__wasm_config_ii = e.sqlite3__wasm_config_ii, n._sqlite3__wasm_config_j = e.sqlite3__wasm_config_j, n._sqlite3__wasm_qfmt_token = e.sqlite3__wasm_qfmt_token, n._sqlite3__wasm_kvvfs_decode = e.sqlite3__wasm_kvvfs_decode, n._sqlite3__wasm_kvvfs_encode = e.sqlite3__wasm_kvvfs_encode, n._sqlite3__wasm_init_wasmfs = e.sqlite3__wasm_init_wasmfs, n._sqlite3__wasm_test_intptr = e.sqlite3__wasm_test_intptr, n._sqlite3__wasm_test_voidptr = e.sqlite3__wasm_test_voidptr, n._sqlite3__wasm_test_int64_max = e.sqlite3__wasm_test_int64_max, n._sqlite3__wasm_test_int64_min = e.sqlite3__wasm_test_int64_min, n._sqlite3__wasm_test_int64_times2 = e.sqlite3__wasm_test_int64_times2, n._sqlite3__wasm_test_int64_minmax = e.sqlite3__wasm_test_int64_minmax, n._sqlite3__wasm_test_int64ptr = e.sqlite3__wasm_test_int64ptr, n._sqlite3__wasm_test_stack_overflow = e.sqlite3__wasm_test_stack_overflow, n._sqlite3__wasm_test_str_hello = e.sqlite3__wasm_test_str_hello, n._sqlite3__wasm_SQLTester_strglob = e.sqlite3__wasm_SQLTester_strglob, n._malloc = e.malloc, n._free = e.free, n._realloc = e.realloc, rr = e.emscripten_builtin_memalign, e.setThrew, e._emscripten_stack_restore, e._emscripten_stack_alloc, e.emscripten_stack_get_current, e.__indirect_function_table;
+			}($), $;
 		}
 		var r = {
-			env: rr,
-			wasi_snapshot_preview1: rr
+			env: ir,
+			wasi_snapshot_preview1: ir
 		};
 		n.wasmHash = {
 			algorithm: "SHA-256",
@@ -1898,9 +1898,9 @@ async function I(e = {}) {
 		(function() {
 			var e = n.preRun;
 			e && (typeof e == "function" && (e = [e]), w.push(...e)), S(w);
-		})(), ae && await ie();
+		})(), oe && await ae();
 		var e = n.setStatus;
-		e && (e("Running..."), await new Promise((e) => setTimeout(e, 1)), setTimeout(e, 1, "")), f || (!n.noFSInit && !G.initialized && G.init(), L.init(), ir.__wasm_call_ctors(), G.ignorePermissions = !1, n.onRuntimeInitialized?.(), function() {
+		e && (e("Running..."), await new Promise((e) => setTimeout(e, 1)), setTimeout(e, 1, "")), f || (!n.noFSInit && !W.initialized && W.init(), L.init(), $.__wasm_call_ctors(), W.ignorePermissions = !1, n.onRuntimeInitialized?.(), function() {
 			var e = n.postRun;
 			e && (typeof e == "function" && (e = [e]), C.push(...e)), S(C);
 		}());
@@ -2768,18 +2768,18 @@ async function I(e = {}) {
 				"singleton",
 				"permanent"
 			];
-			let H = (e) => R.get(e) || r("Argument adapter not found:", e), U = (e) => z.get(e) || r("Result adapter not found:", e);
+			let H = (e) => R.get(e) || r("Argument adapter not found:", e), te = (e) => z.get(e) || r("Result adapter not found:", e);
 			p.xWrap.convertArg = (e, n, r, i) => H(e)(n, r, i), p.xWrap.convertArgNoCheck = (e, n, r, i) => R.get(e)(n, r, i);
-			let W = (e) => e === null || e === "null";
-			p.xWrap.convertResult = (e, n) => W(e) ? n : e ? U(e)(n) : void 0, p.xWrap.convertResultNoCheck = (e, n) => W(e) ? n : e ? z.get(e)(n) : void 0, e.xWrap = function n(i, o, ...s) {
+			let U = (e) => e === null || e === "null";
+			p.xWrap.convertResult = (e, n) => U(e) ? n : e ? te(e)(n) : void 0, p.xWrap.convertResultNoCheck = (e, n) => U(e) ? n : e ? z.get(e)(n) : void 0, e.xWrap = function n(i, o, ...s) {
 				arguments.length === 3 && Array.isArray(arguments[2]) && (s = arguments[2]), e.isPtr(i) && (i = e.functionEntry(i) || r("Function pointer not found in WASM function table."));
 				let c = i instanceof Function, l = c ? i : e.xGet(i);
-				if (c && (i = l.name || "unnamed function"), s.length !== l.length && L(i, l.length), l.length === 0 && W(o)) return l;
-				U(o);
+				if (c && (i = l.name || "unnamed function"), s.length !== l.length && L(i, l.length), l.length === 0 && U(o)) return l;
+				te(o);
 				for (let e of s) e instanceof V ? R.set(e, (n, r, i) => e.convertArg(n, r, i)) : H(e);
 				let u = p.xWrap;
 				if (l.length === 0) return (...e) => e.length ? L(i, l.length) : u.convertResult(o, l.call(null));
-				let d = W(o) ? null : o ? U(o) : void 0;
+				let d = U(o) ? null : o ? te(o) : void 0;
 				return function(...r) {
 					r.length !== l.length && L(i, l.length);
 					let c = e.scopedAllocPush();
@@ -2794,7 +2794,7 @@ async function I(e = {}) {
 					}
 				};
 			};
-			let te = function(e, n, i, a, o, s) {
+			let ne = function(e, n, i, a, o, s) {
 				if (typeof i == "string") {
 					if (n === 1) return s.get(i);
 					if (n === 2) {
@@ -2806,9 +2806,9 @@ async function I(e = {}) {
 				r("Invalid arguments to", o);
 			};
 			return e.xWrap.resultAdapter = function e(n, r) {
-				return te(e, arguments.length, n, r, "resultAdapter()", z);
+				return ne(e, arguments.length, n, r, "resultAdapter()", z);
 			}, e.xWrap.argAdapter = function e(n, r) {
-				return te(e, arguments.length, n, r, "argAdapter()", R);
+				return ne(e, arguments.length, n, r, "argAdapter()", R);
 			}, e.xWrap.FuncPtrAdapter = R.FuncPtrAdapter, e.xCallWrapped = function(n, r, i, ...a) {
 				return Array.isArray(arguments[3]) && (a = arguments[3]), e.xWrap(n, r, i || []).apply(null, a || []);
 			}, e.xWrap.testConvertArg = p.xWrap.convertArg, e.xWrap.testConvertResult = p.xWrap.convertResult, e;
@@ -2946,7 +2946,7 @@ async function I(e = {}) {
 						if (Array.isArray(n.ondispose)) {
 							let i;
 							for (; i = n.ondispose.pop();) try {
-								i instanceof Function ? i.call(n) : i instanceof X ? i.dispose() : R(i) && u(i);
+								i instanceof Function ? i.call(n) : i instanceof Y ? i.dispose() : R(i) && u(i);
 							} catch (n) {
 								f("ondispose() for", e.structName, "@", r, "threw. NOT propagating it.", n);
 							}
@@ -2983,28 +2983,28 @@ async function I(e = {}) {
 				}
 			}, H = function e(n) {
 				return e.rxSig1 ??= /^[ipPsjfdcC]$/, e.rxSig2 ??= /^[vipPsjfdcC]\([ipPsjfdcC]*\)$/, e.rxSig1.test(n) || e.rxSig2.test(n);
-			}, U = function(e, n = !0) {
+			}, te = function(e, n = !0) {
 				let r = this.get(e);
 				return !r && n && (r = [
 					Object.create(null),
 					Object.create(null),
 					Object.create(null)
 				], this.set(e, r)), r;
-			}.bind(/* @__PURE__ */ new WeakMap()), W = function(e, n, r, i) {
-				let a = U(e)[n];
+			}.bind(/* @__PURE__ */ new WeakMap()), U = function(e, n, r, i) {
+				let a = te(e)[n];
 				return arguments.length === 3 ? a[r] : i ? a[r] = i : delete a[r];
-			}, te = function(e, ...n) {
-				return W(this, 0, e, ...n);
-			}, ne = function(e, n) {
+			}, ne = function(e, ...n) {
+				return U(this, 0, e, ...n);
+			}, re = function(e, n) {
 				H(n) && i(e, "(", n, ") collides with a data type signature.");
-			}, re = function(e, ...n) {
-				return ne("Setter adaptor", e), W(this, 1, e, ...n);
 			}, ie = function(e, ...n) {
-				return ne("Struct adaptor", e), W(this, 2, e, ...n);
-			}, ae = function(e, n) {
-				let r = typeof n == "string" ? W(e, 2, n) : n;
+				return re("Setter adaptor", e), U(this, 1, e, ...n);
+			}, ae = function(e, ...n) {
+				return re("Struct adaptor", e), U(this, 2, e, ...n);
+			}, oe = function(e, n) {
+				let r = typeof n == "string" ? U(e, 2, n) : n;
 				return typeof r != "object" && (f("adaptStruct2(", e, n, ")", r), i("Invalid struct mapping object. Arg =", n, JSON.stringify(r))), r;
-			}, oe = B((e) => p + e + m), se = function(e, n, r = !0) {
+			}, se = B((e) => p + e + m), ce = function(e, n, r = !0) {
 				let a = e.members[n];
 				if (!a && (p || m)) {
 					for (let r of Object.values(e.members)) if (r.key === n) {
@@ -3014,62 +3014,62 @@ async function I(e = {}) {
 					!a && r && i(N(e.name || e.structName, n), "is not a mapped struct member.");
 				}
 				return a;
-			}, ce = (e, n, r = !0) => se(e.structInfo, n, r)?.signature, le = B(function() {
+			}, le = (e, n, r = !0) => ce(e.structInfo, n, r)?.signature, ue = B(function() {
 				let e = [];
 				for (let n of Object.keys(this.structInfo.members)) e.push(this.memberKey(n));
 				return e;
-			}), ue = new TextDecoder(), de = new TextEncoder(), et = typeof SharedArrayBuffer > "u" ? function() {} : SharedArrayBuffer, G = (e, n, r) => (b === 8 && (n = Number(n), r = Number(r)), e.buffer instanceof et ? e.slice(n, r) : e.subarray(n, r)), tt = function(e, n, r = !1) {
-				let i = se(e.structInfo, n, r);
+			}), de = new TextDecoder(), et = new TextEncoder(), tt = typeof SharedArrayBuffer > "u" ? function() {} : SharedArrayBuffer, W = (e, n, r) => (b === 8 && (n = Number(n), r = Number(r)), e.buffer instanceof tt ? e.slice(n, r) : e.subarray(n, r)), nt = function(e, n, r = !1) {
+				let i = ce(e.structInfo, n, r);
 				return i && i.signature.length === 1 && i.signature[0] === "s" ? i : !1;
-			}, K = function(e) {
+			}, G = function(e) {
 				e.signature !== "s" && i("Invalid member type signature for C-string value:", JSON.stringify(e));
-			}, q = function(e, n) {
-				let r = se(e.structInfo, n, !0);
-				K(r);
+			}, K = function(e, n) {
+				let r = ce(e.structInfo, n, !0);
+				G(r);
 				let i = e[r.key];
 				if (!i) return null;
 				let a = i, o = c();
 				for (; o[a] !== 0; ++a);
-				return i === a ? "" : ((e, n, r) => ue.decode(G(e, n, r)))(o, i, a);
-			}, J = function(e, ...n) {
+				return i === a ? "" : ((e, n, r) => de.decode(W(e, n, r)))(o, i, a);
+			}, q = function(e, ...n) {
 				e.ondispose ? Array.isArray(e.ondispose) || (e.ondispose = [e.ondispose]) : e.ondispose = [], e.ondispose.push(...n);
-			}, Y = function(e) {
-				let n = de.encode(e), r = l(n.length + 1);
+			}, J = function(e) {
+				let n = et.encode(e), r = l(n.length + 1);
 				r || i("Allocation error while duplicating string:", e);
 				let a = c();
 				return a.set(n, Number(r)), a[w(r, n.length)] = 0, r;
-			}, nt = function(e, n, r) {
-				let i = se(e.structInfo, n, !0);
-				K(i);
-				let a = Y(r);
-				return e[i.key] = a, J(e, a), e;
-			}, X = function(e, n) {
+			}, rt = function(e, n, r) {
+				let i = ce(e.structInfo, n, !0);
+				G(i);
+				let a = J(r);
+				return e[i.key] = a, q(e, a), e;
+			}, Y = function(e, n) {
 				arguments[2] !== B && i("Do not call the StructType constructor", "from client-level code."), Object.defineProperties(this, {
 					structName: B(e),
 					structInfo: B(n)
 				});
 			};
-			X.prototype = Object.create(null, {
+			Y.prototype = Object.create(null, {
 				dispose: B(function() {
 					z(this.constructor, this);
 				}),
 				lookupMember: B(function(e, n = !0) {
-					return se(this.structInfo, e, n);
+					return ce(this.structInfo, e, n);
 				}),
 				memberToJsString: B(function(e) {
-					return q(this, e);
+					return K(this, e);
 				}),
 				memberIsString: B(function(e, n = !0) {
-					return tt(this, e, n);
+					return nt(this, e, n);
 				}),
-				memberKey: oe,
-				memberKeys: le,
+				memberKey: se,
+				memberKeys: ue,
 				memberSignature: B(function(e, n = !0) {
-					return ce(this, e, n);
+					return le(this, e, n);
 				}),
 				memoryDump: B(function() {
 					let e = F(this, !1), n = this.pointer;
-					return n ? new Uint8Array(G(c(), n, Number(n) + this.structInfo.sizeof + e.xb)) : null;
+					return n ? new Uint8Array(W(c(), n, Number(n) + this.structInfo.sizeof + e.xb)) : null;
 				}),
 				extraBytes: {
 					configurable: !1,
@@ -3094,30 +3094,30 @@ async function I(e = {}) {
 					set: () => i("Cannot assign the 'pointer' property of a struct.")
 				},
 				setMemberCString: B(function(e, n) {
-					return nt(this, e, n);
+					return rt(this, e, n);
 				})
-			}), Object.assign(X.prototype, {
+			}), Object.assign(Y.prototype, {
 				addOnDispose: function(...e) {
-					return J(this, ...e), this;
+					return q(this, ...e), this;
 				},
 				ownsOwnMemory: function() {
 					return I(this);
 				}
-			}), Object.defineProperties(X, {
-				allocCString: B(Y),
-				isA: B((e) => e instanceof X),
-				memberKey: oe
+			}), Object.defineProperties(Y, {
+				allocCString: B(J),
+				isA: B((e) => e instanceof Y),
+				memberKey: se
 			});
-			let rt = function(e) {
+			let it = function(e) {
 				let n = e.getter;
-				return n ? n instanceof Function ? n : Q.adaptGetter(n) : void 0;
-			}, Z = function(e) {
+				return n ? n instanceof Function ? n : Z.adaptGetter(n) : void 0;
+			}, X = function(e) {
 				let n = e.setter;
-				return n ? n instanceof Function ? n : Q.adaptSetter(n) : void 0;
-			}, it = function e(n, r, o) {
+				return n ? n instanceof Function ? n : Z.adaptSetter(n) : void 0;
+			}, at = function e(n, r, o) {
 				let s = e.innerStructs ??= /* @__PURE__ */ new Map(), c = n.memberKey(r);
-				o.signature !== void 0 && i("'signature' cannot be used on an embedded struct (", n.structName, ".", c, ")."), Z(o) && i("'set' and 'adaptSetter' are not permitted for nested struct members."), o.structName ??= n.structName + "::" + r, o.key = c, o.name = r, o.constructor = this.call(this, o.structName, o);
-				let l = rt(o), u = a({
+				o.signature !== void 0 && i("'signature' cannot be used on an embedded struct (", n.structName, ".", c, ")."), X(o) && i("'set' and 'adaptSetter' are not permitted for nested struct members."), o.structName ??= n.structName + "::" + r, o.key = c, o.name = r, o.constructor = this.call(this, o.structName, o);
+				let l = it(o), u = a({
 					configurable: !1,
 					enumerable: !1,
 					set: P(n.structName, c),
@@ -3127,8 +3127,8 @@ async function I(e = {}) {
 					}
 				});
 				Object.defineProperty(n.prototype, c, u);
-			}, at = function e(n, r, o) {
-				if ((o = ae(this, o)).members) return it.call(this, n, r, o);
+			}, ot = function e(n, r, o) {
+				if ((o = oe(this, o)).members) return at.call(this, n, r, o);
 				if (!e.cache) {
 					e.cache = a({
 						getters: a(),
@@ -3153,27 +3153,27 @@ async function I(e = {}) {
 				}
 				let s = n.memberKey(r);
 				e.sigCheck(n.prototype, r, s, o.signature), o.key = s, o.name = r;
-				let l = E(o.signature), u = N(n.structName, s), f = n.debugFlags.__flags, p = rt(o), m = Object.create(null);
+				let l = E(o.signature), u = N(n.structName, s), f = n.debugFlags.__flags, p = it(o), m = Object.create(null);
 				if (m.configurable = !1, m.enumerable = !1, m.get = function() {
 					f.getter && d("debug.getter:", e.cache.getters[l], "for", D(l), u, "@", this.pointer, "+", o.offset, "sz", o.sizeof);
 					let n = new DataView(c().buffer, Number(this.pointer) + o.offset, o.sizeof)[e.cache.getters[l]](0, !0);
 					return p && (n = p.call(this, r, n)), f.getter && d("debug.getter:", u, "result =", n), n;
 				}, o.readOnly) m.set = P(n.prototype.structName, s);
 				else {
-					let n = Z(o);
+					let n = X(o);
 					m.set = function(a) {
-						f.setter && d("debug.setter:", e.cache.setters[l], "for", D(l), u, "@", this.pointer, "+", o.offset, "sz", o.sizeof, a), this.pointer || i("Cannot set native property on a disposed", this.structName, "instance."), n && (a = n.call(this, r, a)), a == null ? a = C : ((e) => e === "p" || e === "P" || e === "s")(o.signature) && !R(a) && (o.signature === "P" && a instanceof X ? (a = a.pointer || C, f.setter && d("debug.setter:", u, "resolved to", a)) : i("Invalid value for pointer-type", u + ".")), new DataView(c().buffer, Number(this.pointer) + o.offset, o.sizeof)[e.cache.setters[l]](0, e.cache.sw[l](a), !0);
+						f.setter && d("debug.setter:", e.cache.setters[l], "for", D(l), u, "@", this.pointer, "+", o.offset, "sz", o.sizeof, a), this.pointer || i("Cannot set native property on a disposed", this.structName, "instance."), n && (a = n.call(this, r, a)), a == null ? a = C : ((e) => e === "p" || e === "P" || e === "s")(o.signature) && !R(a) && (o.signature === "P" && a instanceof Y ? (a = a.pointer || C, f.setter && d("debug.setter:", u, "resolved to", a)) : i("Invalid value for pointer-type", u + ".")), new DataView(c().buffer, Number(this.pointer) + o.offset, o.sizeof)[e.cache.setters[l]](0, e.cache.sw[l](a), !0);
 					};
 				}
 				Object.defineProperty(n.prototype, s, m);
-			}, ot = function(e, n) {
+			}, st = function(e, n) {
 				let r = function n(r) {
 					this instanceof n || i("The", e, "constructor may only be called via 'new'."), V(n, this, ...arguments);
-				}, c = this, l = (e) => typeof e == "string" && H(e) ? a({ signature: e }) : ae(c, e);
+				}, c = this, l = (e) => typeof e == "string" && H(e) ? a({ signature: e }) : oe(c, e);
 				if (arguments.length === 1 ? (n = l(e), e = n.structName || n.name) : arguments.length === 2 ? (n = l(n), n.name ??= e) : n = l(n), (e ??= n.structName) || i("Missing struct name. Pass it as the first argument", "or in structDescriptor.structName."), n.adaptor) for (let r of [
-					["struct", ie],
-					["setter", re],
-					["getter", te]
+					["struct", ae],
+					["setter", ie],
+					["getter", ne]
 				]) {
 					let a = n.adaptor[r[0]];
 					if (a) for (let s of Object.entries(a)) {
@@ -3182,16 +3182,16 @@ async function I(e = {}) {
 					}
 				}
 				!n.members && !n.sizeof && (n.sizeof = O(n.signature));
-				let u = B(s.__makeDebugFlags(Q.debugFlags));
+				let u = B(s.__makeDebugFlags(Z.debugFlags));
 				Object.defineProperties(r, {
 					debugFlags: u,
 					isA: B((e) => e instanceof r),
-					memberKey: oe,
-					memberKeys: le,
+					memberKey: se,
+					memberKeys: ue,
 					structInfo: B(n),
 					structName: B(e),
 					ptrAdd: B(w)
-				}), r.prototype = new X(e, n, B), Object.defineProperties(r.prototype, {
+				}), r.prototype = new Y(e, n, B), Object.defineProperties(r.prototype, {
 					debugFlags: u,
 					constructor: B(r),
 					ptrAdd: B(T)
@@ -3202,13 +3202,13 @@ async function I(e = {}) {
 					let [o, s] = a, u = l(s);
 					!u.members && !u.sizeof && (u.sizeof = O(u.signature), u.sizeof || i(N(e, o), "is missing a sizeof property.", u)), u.offset === void 0 && (m ? u.offset = p : i(N(e, o), "is missing its offset.", JSON.stringify(u))), n.members[o] = u, (!d || d.offset < u.offset) && (d = u);
 					let f = !!u.autoCalc;
-					m && (u.autoCalcSizeOffset = !0), at.call(c, r, o, u), f ? u.autoCalcSizeOffset = !0 : delete u.autoCalcSizeOffset, p += u.sizeof;
+					m && (u.autoCalcSizeOffset = !0), ot.call(c, r, o, u), f ? u.autoCalcSizeOffset = !0 : delete u.autoCalcSizeOffset, p += u.sizeof;
 				}
 				return d || i("No member property descriptions found."), n.sizeof || (n.sizeof = p), n.sizeof === 1 ? n.signature === "c" || n.signature === "C" || i("Unexpected sizeof==1 member", N(e, k), "with signature", n.signature) : (n.sizeof % 4 != 0 && (f("Invalid struct member description", n), i(e, "sizeof is not aligned. sizeof=" + n.sizeof)), n.offset % 4 != 0 && (f("Invalid struct member description", n), i(e, "offset is not aligned. offset=" + n.offset))), n.sizeof < p && (f("Suspect struct descriptor:", n, "offset =", p), i("Mismatch in the calculated vs. the provided sizeof/offset info.", "Expected sizeof", p, "but got", n.sizeof, "for", n)), delete n.autoCalcSizeOffset, r;
-			}, Q = function e(n, r) {
-				return arguments.length == 1 ? ot.call(e, n) : ot.call(e, n, r);
+			}, Z = function e(n, r) {
+				return arguments.length == 1 ? st.call(e, n) : st.call(e, n, r);
 			};
-			return Q.StructType = X, Q.config = n, Q.allocCString = Y, Q.adaptGetter = te, Q.adaptSetter = re, Q.adaptStruct = ie, Q.ptrAdd = w, Q.debugFlags ||= s.__makeDebugFlags(s.debugFlags), Q;
+			return Z.StructType = Y, Z.config = n, Z.allocCString = J, Z.adaptGetter = ne, Z.adaptSetter = ie, Z.adaptStruct = ae, Z.ptrAdd = w, Z.debugFlags ||= s.__makeDebugFlags(s.debugFlags), Z;
 		};
 		i.initializers.push(function(e) {
 			let n = (...e) => {
@@ -6474,7 +6474,7 @@ async function I(e = {}) {
 					(!r.keyPrefix || e.startsWith(r.keyPrefix)) && (o += e.length, o += i.getItem(e).length);
 				}
 				return o * 2;
-			}, U = function(...e) {
+			}, te = function(...e) {
 				let r;
 				e.length === 1 && typeof e[0] == "object" ? r = e[0] : e.length && (r = Object.assign(Object.create(null), { name: e[0] }));
 				let i = r ? D(r.name) : null;
@@ -6509,7 +6509,7 @@ async function I(e = {}) {
 				for (let e of Object.keys(d).map((e) => +e)) l.pages[e - 1] = d[e];
 				for (let e = 0; e < l.pages.length; ++e) l.pages[e] ??= null;
 				return l;
-			}, W = function(e, r = !1) {
+			}, U = function(e, r = !1) {
 				!e?.timestamp || !e.name || e.size === void 0 || !Array.isArray(e.pages) ? c(n.SQLITE_MISUSE, "Malformed export object.") : (!e.size || e.size !== (e.size | 0) || e.size >= 0x7fffffff) && c(n.SQLITE_RANGE, "Invalid db size: " + e.size), _(e.name);
 				let i = D(e.name), a = !i;
 				i ? (r ? !i.files || !i.jzClass ? c(n.SQLITE_ERROR, "Internal storage object", e.name, "seems to be malformed.") : i.files.length && c(n.SQLITE_IOERR_ACCESS, "Cannot import db storage while it is in use.") : c(n.SQLITE_ACCESS, "Storage '" + e.name + "' already exists and", "overwrite was not specified."), V(e.name)) : i = y(e.name);
@@ -6540,17 +6540,17 @@ async function I(e = {}) {
 					d && u.memBufferFree(1);
 				}
 				return this;
-			}, te = function(e) {
-				let n = D(e);
-				n ? ++n.refc : (_(e), S(y(e)));
 			}, ne = function(e) {
 				let n = D(e);
-				return !n || h(n.jzClass) || ((e) => u.builtinStorageNames.indexOf(e) > -1)(n.jzClass) || u.rxJournalSuffix.test(e) ? !1 : n.refc > n.files.length || n.files.length === 0 ? (--n.refc <= 0 && x(n), !0) : !1;
+				n ? ++n.refc : (_(e), S(y(e)));
 			}, re = function(e) {
+				let n = D(e);
+				return !n || h(n.jzClass) || ((e) => u.builtinStorageNames.indexOf(e) > -1)(n.jzClass) || u.rxJournalSuffix.test(e) ? !1 : n.refc > n.files.length || n.files.length === 0 ? (--n.refc <= 0 && x(n), !0) : !1;
+			}, ie = function(e) {
 				e && typeof e == "object" || c(n.SQLITE_MISUSE, "Expecting a listener object.");
 				let r = D(e.storage);
-				r || (e.storage && e.reserve ? (te(e.storage), r = D(e.storage), o.assert(r, "Unexpectedly cannot fetch reserved storage " + e.storage)) : c(n.SQLITE_NOTFOUND, "No such storage:", e.storage)), e.events && (r.listeners ??= []).push(e);
-			}, ie = function(e) {
+				r || (e.storage && e.reserve ? (ne(e.storage), r = D(e.storage), o.assert(r, "Unexpectedly cannot fetch reserved storage " + e.storage)) : c(n.SQLITE_NOTFOUND, "No such storage:", e.storage)), e.events && (r.listeners ??= []).push(e);
+			}, ae = function(e) {
 				let n = D(e?.storage);
 				if (n?.listeners && e.events) {
 					let r = n.listeners.length;
@@ -6560,7 +6560,7 @@ async function I(e = {}) {
 				}
 				return !1;
 			};
-			if (e.kvvfs.reserve = te, e.kvvfs.import = W, e.kvvfs.export = U, e.kvvfs.unlink = ne, e.kvvfs.listen = re, e.kvvfs.unlisten = ie, e.kvvfs.exists = (e) => !!D(e), e.kvvfs.estimateSize = H, e.kvvfs.clear = V, globalThis.Storage && (n.sqlite3_js_kvvfs_size = (e = "") => H(e), n.sqlite3_js_kvvfs_clear = (e = "") => V(e)), e.oo1?.DB) {
+			if (e.kvvfs.reserve = ne, e.kvvfs.import = U, e.kvvfs.export = te, e.kvvfs.unlink = re, e.kvvfs.listen = ie, e.kvvfs.unlisten = ae, e.kvvfs.exists = (e) => !!D(e), e.kvvfs.estimateSize = H, e.kvvfs.clear = V, globalThis.Storage && (n.sqlite3_js_kvvfs_size = (e = "") => H(e), n.sqlite3_js_kvvfs_clear = (e = "") => V(e)), e.oo1?.DB) {
 				let n = e.oo1.DB;
 				e.oo1.JsStorageDb = function(r = e.oo1.JsStorageDb.defaultStorageName) {
 					let i = n.dbCtorHelper.normalizeArgs(...arguments);
@@ -7648,7 +7648,7 @@ async function I(e = {}) {
 		try {
 			let r = Object.assign(Object.create(null), {
 				memory: T === void 0 ? n.wasmMemory : T,
-				exports: ir === void 0 ? Object.prototype.hasOwnProperty.call(n, "wasmExports") ? n.wasmExports : n.asm : ir
+				exports: $ === void 0 ? Object.prototype.hasOwnProperty.call(n, "wasmExports") ? n.wasmExports : n.asm : $
 			}, i.defaultConfig, globalThis.sqlite3ApiConfig ?? {});
 			return e.debugModule("Bootstrapping lib config", r), i(r);
 		} catch (e) {
@@ -7695,7 +7695,7 @@ var L = (function() {
 	return n.debugModule("extern-post-js.c-pp.js sqlite3InitModuleState =", n), i;
 })(), 
 // src/catalogue/sqlite.ts
-X = "catalogue-copy", a = "catalogue", o = 4096;
+Y = "catalogue-copy", a = "catalogue", o = 4096;
 async function s(e) {
 	let n = await WebAssembly.compile(e);
 	return L({ instantiateWasm: (e, r) => void WebAssembly.instantiate(n, e).then(r) });
@@ -7999,19 +7999,19 @@ async function z(e) {
 		a && (e.hsl = i);
 	}(n, r), function(e, n) {
 		let r = {
-			rgb: W(n, "ToneCurvePV2012"),
-			red: W(n, "ToneCurvePV2012Red"),
-			green: W(n, "ToneCurvePV2012Green"),
-			blue: W(n, "ToneCurvePV2012Blue")
+			rgb: U(n, "ToneCurvePV2012"),
+			red: U(n, "ToneCurvePV2012Red"),
+			green: U(n, "ToneCurvePV2012Green"),
+			blue: U(n, "ToneCurvePV2012Blue")
 		};
 		Object.values(r).some(Boolean) && (e.toneCurve = {
-			rgb: r.rgb ?? U,
-			red: r.red ?? U,
-			green: r.green ?? U,
-			blue: r.blue ?? U
+			rgb: r.rgb ?? te,
+			red: r.red ?? te,
+			green: r.green ?? te,
+			blue: r.blue ?? te
 		});
 	}(n, r), function(e, n) {
-		let r = te(n, "Shadow", "Shadow"), i = te(n, "Midtone"), a = te(n, "Highlight", "Highlight"), o = te(n, "Global");
+		let r = ne(n, "Shadow", "Shadow"), i = ne(n, "Midtone"), a = ne(n, "Highlight", "Highlight"), o = ne(n, "Global");
 		if (!r && !i && !a && !o) return;
 		let s = {
 			hue: 0,
@@ -8100,14 +8100,14 @@ var V = [
 	blue: 0,
 	purple: 0,
 	magenta: 0
-}), U = [{
+}), te = [{
 	x: 0,
 	y: 0
 }, {
 	x: 1,
 	y: 1
 }];
-function W(e, n) {
+function U(e, n) {
 	let r = e[n];
 	if (!Array.isArray(r)) return null;
 	let i = [];
@@ -8122,7 +8122,7 @@ function W(e, n) {
 	}
 	return i.length >= 2 ? i : null;
 }
-function te(e, n, r) {
+function ne(e, n, r) {
 	let i = (e) => r ? `SplitToning${r}${e}` : null, a = (n, r, i, a) => B(e, n, i, a) ?? (r ? B(e, r, i, a) : null), o = a(`ColorGrade${n}Hue`, i("Hue"), 0, 360), s = a(`ColorGrade${n}Sat`, i("Saturation"), 0, 100), c = B(e, `ColorGrade${n}Lum`, -100, 100);
 	return o === null && s === null && c === null ? null : {
 		hue: o ?? 0,
@@ -8131,9 +8131,9 @@ function te(e, n, r) {
 	};
 }
 // node_modules/safelight-lightroom-importer/src/parsers/lrtemplate-parser.ts
-async function ne(e) {
+async function re(e) {
 	try {
-		let n = await e.text(), r = re(ie(n, "title")) || ie(n, "internalName") || e.name.replace(/\.[^.]+$/, ""), i = se(n);
+		let n = await e.text(), r = ie(ae(n, "title")) || ae(n, "internalName") || e.name.replace(/\.[^.]+$/, ""), i = ce(n);
 		return !i || Object.keys(i).length === 0 ? null : {
 			name: r,
 			settings: i
@@ -8142,49 +8142,49 @@ async function ne(e) {
 		return null;
 	}
 }
-function re(e) {
+function ie(e) {
 	if (e === null || !e.startsWith("$$$/")) return e;
 	let n = e.indexOf("=");
 	return n < 0 ? null : e.slice(n + 1).trim() || null;
 }
-function ie(e, n) {
+function ae(e, n) {
 	let r = RegExp(`\\b${n}\\s*=\\s*(?:(?:LOC|ZSTR)\\s*\\(?\\s*)?(?=["'])`, "i").exec(e);
 	if (!r) return null;
-	let i = r.index + r[0].length, a = le(e, i);
-	return a - i < 2 || e[a - 1] !== e[i] ? null : oe(e.slice(i + 1, a - 1)) || null;
+	let i = r.index + r[0].length, a = ue(e, i);
+	return a - i < 2 || e[a - 1] !== e[i] ? null : se(e.slice(i + 1, a - 1)) || null;
 }
-var ae = {
+var oe = {
 	n: "\n",
 	r: "\r",
 	t: "	"
 };
-function oe(e) {
-	return e.replace(/\\(\d{1,3}|[\s\S])/g, (e, n) => /^\d/.test(n) ? String.fromCharCode(Number(n)) : ae[n] ?? n);
-}
 function se(e) {
+	return e.replace(/\\(\d{1,3}|[\s\S])/g, (e, n) => /^\d/.test(n) ? String.fromCharCode(Number(n)) : oe[n] ?? n);
+}
+function ce(e) {
 	let n = {};
-	for (let [r, i] of de(ce(e))) {
+	for (let [r, i] of et(le(e))) {
 		if (r in n) continue;
-		let e = typeof i == "string" ? et(i) : G(i.table);
+		let e = typeof i == "string" ? tt(i) : W(i.table);
 		e !== void 0 && (n[r] = e);
 	}
 	return n;
 }
-function ce(e) {
+function le(e) {
 	let n = /\bsettings\s*=\s*\{/.exec(e), r = n ? n.index + n[0].length - 1 : e.indexOf("{");
-	return r < 0 ? "" : e.slice(r + 1, ue(e, r));
+	return r < 0 ? "" : e.slice(r + 1, de(e, r));
 }
-function le(e, n) {
+function ue(e, n) {
 	let r = e[n];
 	for (let i = n + 1; i < e.length; i++) if (e[i] === "\\") i++;
 	else if (e[i] === r) return i + 1;
 	return e.length;
 }
-function ue(e, n) {
+function de(e, n) {
 	let r = 0;
 	for (let i = n; i < e.length;) {
 		let n = e[i];
-		if (n === "\"" || n === "'") i = le(e, i);
+		if (n === "\"" || n === "'") i = ue(e, i);
 		else {
 			if (n === "{") r++;
 			else if (n === "}" && --r === 0) return i;
@@ -8193,30 +8193,30 @@ function ue(e, n) {
 	}
 	return e.length;
 }
-function de(e) {
+function et(e) {
 	let n = [], r = /\s*(?:(\w+)\s*=\s*)?/y, i = 0;
 	for (; i < e.length;) {
 		r.lastIndex = i;
 		let a = r.exec(e)?.[1], o;
 		if ((i = r.lastIndex) >= e.length) break;
 		if (e[i] === "{") {
-			let n = ue(e, i);
+			let n = de(e, i);
 			o = { table: e.slice(i + 1, n) }, i = n + 1;
 		} else {
 			let n = i;
-			for (; n < e.length && e[n] !== "," && e[n] !== ";";) n = e[n] === "\"" || e[n] === "'" ? le(e, n) : n + 1;
+			for (; n < e.length && e[n] !== "," && e[n] !== ";";) n = e[n] === "\"" || e[n] === "'" ? ue(e, n) : n + 1;
 			o = e.slice(i, n).trim(), i = n;
 		}
 		for (a && n.push([a, o]); i < e.length && /[\s,;]/.test(e[i]);) i++;
 	}
 	return n;
 }
-function et(e) {
-	if (/^(["'])[\s\S]*\1$/.test(e)) return oe(e.slice(1, -1));
+function tt(e) {
+	if (/^(["'])[\s\S]*\1$/.test(e)) return se(e.slice(1, -1));
 	if (e === "true" || e === "false") return e === "true";
 	if (/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(e)) return parseFloat(e);
 }
-function G(e) {
+function W(e) {
 	let n = e.split(",").map((e) => e.trim()).filter((e) => e !== "").map(Number);
 	if (n.length === 0 || n.length % 2 != 0 || !n.every(Number.isFinite)) return;
 	let r = [];
@@ -8224,7 +8224,7 @@ function G(e) {
 	return r;
 }
 // src/develop/changes.ts
-var tt = {
+var nt = {
 	exposure: 0,
 	contrast: 0,
 	highlights: 0,
@@ -8248,8 +8248,8 @@ var tt = {
 	colorNRSmoothness: 50,
 	straighten: 0
 };
-[...Object.keys(tt)];
-var K = (e) => e in tt, q = {
+[...Object.keys(nt)];
+var G = (e) => e in nt, K = {
 	raw: {
 		sharpening: 40,
 		colorNR: 25
@@ -8258,7 +8258,7 @@ var K = (e) => e in tt, q = {
 		sharpening: 0,
 		colorNR: 0
 	}
-}, J = (e) => Object.values(e).every((e) => e === 0), Y = (e) => Object.values(e).every((e) => e.every((e) => e.x === e.y)), nt = ({ sat: e, luma: n }) => e === 0 && n === 0, 
+}, q = (e) => Object.values(e).every((e) => e === 0), J = (e) => Object.values(e).every((e) => e.every((e) => e.x === e.y)), rt = ({ sat: e, luma: n }) => e === 0 && n === 0, 
 // node_modules/safelight-lightroom-importer/src/captureone/mapping.ts
 i = {
 	layers: "Layers",
@@ -8290,11 +8290,11 @@ i = {
 	perspective: "Perspective corrections",
 	crop: "Crop",
 	rotation: "Rotation"
-}, rt = (e) => e.split(/[;|,]/).map(Number), Z = (e) => (n) => rt(n).some((n) => n !== e), it = (e) => (n) => rt(n)[0] !== e, at = (e) => e !== "", ot = (e) => e.split(";").some((e) => e.split(",").slice(3, 6).some((e) => Number(e) !== 0)), Q = /^\s*(-?[\d.]+(?:e-?\d+)?)\s*,\s*(-?[\d.]+(?:e-?\d+)?)\s*$/i, st = (e) => {
+}, it = (e) => e.split(/[;|,]/).map(Number), X = (e) => (n) => it(n).some((n) => n !== e), at = (e) => (n) => it(n)[0] !== e, ot = (e) => e !== "", st = (e) => e.split(";").some((e) => e.split(",").slice(3, 6).some((e) => Number(e) !== 0)), Z = /^\s*(-?[\d.]+(?:e-?\d+)?)\s*,\s*(-?[\d.]+(?:e-?\d+)?)\s*$/i, ct = (e) => {
 	if (e === "") return !1;
 	let n = function(e) {
 		let n = e.split(";").map((e) => {
-			let [, n, r] = Q.exec(e) ?? [];
+			let [, n, r] = Z.exec(e) ?? [];
 			return {
 				x: Number(n),
 				y: Number(r)
@@ -8306,49 +8306,50 @@ i = {
 		})) : null;
 	}(e);
 	return n === null || !(n[0].x === 0 && n[n.length - 1].x === 1 && n.every(({ x: e, y: n }) => e === n));
-}, ct = (e, ...n) => ({
+}, lt = (e, ...n) => ({
 	keys: n,
 	control: e,
-	inUse: Z(0),
+	inUse: X(0),
 	slider: !0
-}), $ = (e, n, ...r) => ({
+}), Q = (e, n, ...r) => ({
 	keys: r,
 	control: e,
 	inUse: n
-}), lt = [
-	$("whiteBalance", at, "WhiteBalance", "WhiteBalanceTemperature", "WhiteBalanceTint"),
-	$("baseCharacteristics", at, "FilmCurve", "ICCProfile"),
-	$("lumaCurve", st, "GradationCurveY"),
-	$("levels", Z(1), "Highlight", "TargetHighlight"),
-	$("levels", Z(0), "Shadow", "TargetShadow", "Midtone"),
-	ct("contrast", "Contrast"),
-	ct("brightness", "Brightness"),
-	ct("highlights", "HighlightRecovery", "HighlightRecoveryEx"),
-	ct("shadows", "ShadowRecovery"),
-	ct("whites", "WhiteRecovery"),
-	ct("blacks", "BlackRecovery"),
-	ct("clarity", "Clarity"),
-	ct("structure", "ClarityStructure"),
-	ct("dehaze", "DehazeAmount"),
-	$("colourBalance", Z(1), "ColorBalance", "ColorBalanceShadow", "ColorBalanceMidtone", "ColorBalanceHighlight"),
-	$("colourEditor", ot, "ColorCorrections"),
-	$("splitTones", Z(0), "BwLightSaturation", "BwDarkSaturation"),
-	$("vignette", it(0), "Vignetting"),
-	ct("grain", "FilmGrainAmount"),
-	$("sharpening", Z(0), "UsmAmount"),
-	$("noiseReduction", Z(0), "NrAmount", "CnrAmount", "BrAmount", "CleanLongExposureAmount"),
-	$("moire", it(0), "Moire", "PurpleFringing"),
-	$("lens", Z(0), "ChromaticAberEnabled", "LensShift", "LensTilt", "LensLCCDustRemovalEnabled", "LensLccLightFalloffAmount"),
-	$("crop", Z(0), "Crop"),
-	$("rotation", Z(0), "Rotation")
+}), ut = [
+	Q("whiteBalance", ot, "WhiteBalance", "WhiteBalanceTemperature", "WhiteBalanceTint"),
+	Q("baseCharacteristics", ot, "FilmCurve", "ICCProfile"),
+	Q("lumaCurve", ct, "GradationCurveY"),
+	Q("levels", X(1), "Highlight", "TargetHighlight"),
+	Q("levels", X(0), "Shadow", "TargetShadow", "Midtone"),
+	lt("contrast", "Contrast"),
+	lt("brightness", "Brightness"),
+	lt("highlights", "HighlightRecovery", "HighlightRecoveryEx"),
+	lt("shadows", "ShadowRecovery"),
+	lt("whites", "WhiteRecovery"),
+	lt("blacks", "BlackRecovery"),
+	lt("clarity", "Clarity"),
+	lt("structure", "ClarityStructure"),
+	lt("dehaze", "DehazeAmount"),
+	Q("colourBalance", X(1), "ColorBalance", "ColorBalanceShadow", "ColorBalanceMidtone", "ColorBalanceHighlight"),
+	Q("colourEditor", st, "ColorCorrections"),
+	Q("splitTones", X(0), "BwLightSaturation", "BwDarkSaturation"),
+	Q("vignette", at(0), "Vignetting"),
+	lt("grain", "FilmGrainAmount"),
+	Q("sharpening", X(0), "UsmAmount", "UsmHaloControl"),
+	Q("noiseReduction", X(0), "NrAmount", "CnrAmount", "BrAmount", "CleanLongExposureAmount"),
+	Q("moire", at(0), "Moire", "PurpleFringing", "PurpleFringingAmount"),
+	Q("lens", X(0), "ChromaticAberEnabled", "LensShift", "LensTilt", "LensLCCDustRemovalEnabled", "LensLccLightFalloffAmount", "ColorCastCorrection"),
+	Q("perspective", X(0), "GeometryKeystoneTiltX", "GeometryKeystoneTiltY", "GeometryKeystoneAspect"),
+	Q("crop", X(0), "Crop"),
+	Q("rotation", X(0), "Rotation", "Flip")
 ];
-new Map(lt.flatMap((e) => e.keys.map((n) => [n.toLowerCase(), e])));
-var ut = [
+new Map(ut.flatMap((e) => e.keys.map((n) => [n.toLowerCase(), e])));
+var dt = [
 	["gradationcurve", "rgb"],
 	["gradationcurvered", "red"],
 	["gradationcurvegreen", "green"],
 	["gradationcurveblue", "blue"]
-], dt = [
+], en = [
 	"bwred",
 	"bwyellow",
 	"bwgreen",
@@ -8356,9 +8357,9 @@ var ut = [
 	"bwblue",
 	"bwmagenta"
 ];
-[...ut.map(([e]) => e), ...dt];
+[...dt.map(([e]) => e), ...en];
 // src/develop/features.ts
-var en = [
+var tn = [
 	"masks",
 	"spots",
 	"perspective",
@@ -8374,7 +8375,7 @@ var en = [
 	"relativeWhiteBalance",
 	"olderProcess",
 	"autoTone"
-], tn = [
+], nn = [
 	"blending",
 	"orientation",
 	"olderCrop",
@@ -8388,11 +8389,11 @@ var en = [
 	"localContrast",
 	"effects",
 	"otherTools"
-], nn = [.../* @__PURE__ */ new Set([
-	...en,
+], rn = [.../* @__PURE__ */ new Set([
 	...tn,
+	...nn,
 	...Object.keys(i)
-])], rn = (e) => nn.filter((n) => e.has(n)), an = 6.7, on = [
+])], an = (e) => rn.filter((n) => e.has(n)), on = 6.7, sn = [
 	"PerspectiveVertical",
 	"PerspectiveHorizontal",
 	"PerspectiveRotate",
@@ -8400,18 +8401,18 @@ var en = [
 	"PerspectiveX",
 	"PerspectiveY",
 	"PerspectiveUpright"
-], sn = [
+], cn = [
 	"LensProfileEnable",
 	"LensManualDistortionAmount",
 	"VignetteAmount",
 	"DefringePurpleAmount",
 	"DefringeGreenAmount"
-], cn = [
+], ln = [
 	"ParametricShadows",
 	"ParametricDarks",
 	"ParametricLights",
 	"ParametricHighlights"
-], ln = [
+], un = [
 	"ShadowTint",
 	"RedHue",
 	"RedSaturation",
@@ -8419,7 +8420,7 @@ var en = [
 	"GreenSaturation",
 	"BlueHue",
 	"BlueSaturation"
-], un = [
+], dn = [
 	"Red",
 	"Orange",
 	"Yellow",
@@ -8428,28 +8429,29 @@ var en = [
 	"Blue",
 	"Purple",
 	"Magenta"
-].map((e) => `GrayMixer${e}`), dn = ["IncrementalTemperature", "IncrementalTint"], er = [
+].map((e) => `GrayMixer${e}`), er = ["IncrementalTemperature", "IncrementalTint"], tr = [
 	"MaskGroupBasedCorrections",
 	"PaintBasedCorrections",
 	"GradientBasedCorrections",
 	"CircularGradientBasedCorrections"
-], tr = ["RetouchAreas", "RetouchInfo"], nr = /^(Adobe |ACR |Embedded)/, rr = (e, n) => n.some((n) => typeof e[n] == "number" && e[n] !== 0), ir = (e, n) => RegExp(`\\b(?:${n.join("|")})\\s*=\\s*\\{\\s*[^\\s}]`).test(e), ar = (e) => /\bLook\s*=\s*\{[^]*?\bName\s*=\s*"([^"]*)"/.exec(e)?.[1] ?? "";
-function or(e, { CameraProfile: n }) {
-	return [ar(e), typeof n == "string" ? n : ""].some((e) => e !== "" && !nr.test(e));
+], nr = ["RetouchAreas", "RetouchInfo"], rr = /\bTitle\s*=\s*"[^"]*\/Filter\/Title\/Denoise\b/, ir = /^(Adobe |ACR |Embedded)/, $ = (e, n) => n.some((n) => typeof e[n] == "number" && e[n] !== 0), ar = (e, n) => RegExp(`\\b(?:${n.join("|")})\\s*=\\s*\\{\\s*[^\\s}]`).test(e), or = (e) => /\bLook\s*=\s*\{[^]*?\bName\s*=\s*"([^"]*)"/.exec(e)?.[1] ?? "";
+function sr(e, { CameraProfile: n }) {
+	return [or(e), typeof n == "string" ? n : ""].some((e) => e !== "" && !ir.test(e));
 }
-var sr = [
-	...on,
+var cr = [
 	...sn,
 	...cn,
 	...ln,
 	...un,
 	...dn,
+	...er,
 	"PerspectiveScale",
 	"ConvertToGrayscale",
 	"CameraProfile",
 	"HDREditMode",
-	"ProcessVersion"
-], cr = [
+	"ProcessVersion",
+	"Glow"
+], lr = [
 	"Red",
 	"Orange",
 	"Yellow",
@@ -8458,7 +8460,7 @@ var sr = [
 	"Blue",
 	"Purple",
 	"Magenta"
-], lr = [
+], ur = [
 	"Exposure2012",
 	"Exposure",
 	"Contrast2012",
@@ -8489,7 +8491,7 @@ var sr = [
 		"Hue",
 		"Saturation",
 		"Luminance"
-	].flatMap((e) => cr.map((n) => `${e}Adjustment${n}`)),
+	].flatMap((e) => lr.map((n) => `${e}Adjustment${n}`)),
 	"ToneCurvePV2012",
 	"ToneCurvePV2012Red",
 	"ToneCurvePV2012Green",
@@ -8521,61 +8523,64 @@ var sr = [
 	"CropRight",
 	"CropBottom",
 	"CropAngle"
-], ur = /* @__PURE__ */ "AllowFastRender.AlreadyApplied.AsShotTemperature.AsShotTint.AutoBrightness.AutoContrast.AutoExposure.AutoGrayscaleMix.AutoLateralCA.AutoShadows.AutoTone.AutoToneDigest.AutoToneDigestNoSat.AutoWhiteVersion.Brightness.CameraProfileDigest.ChromaticAberrationB.ChromaticAberrationR.ColorGradeBlending.Contrast.CropConstrainAspectRatio.CropConstrainToWarp.CropUnitsPerInch.CustomTemperature.CustomTint.Defringe.DefringeGreenHueHi.DefringeGreenHueLo.DefringePurpleHueHi.DefringePurpleHueLo.EnableCalibration.EnableCircularGradientBasedCorrections.EnableColorAdjustments.EnableDetail.EnableEffects.EnableGradientBasedCorrections.EnableGrayscaleMix.EnableLensCorrections.EnableMaskGroupBasedCorrections.EnablePaintBasedCorrections.EnableRedEye.EnableRetouch.EnableSplitToning.EnableToneCurve.EnableTransform.FillLight.GrainSeed.HasCrop.HasSettings.HighlightRecovery.HueAdjustment.InternalAutoLateralCA.LensManualDistortionAmount.LensProfileChromaticAberrationScale.LensProfileDigest.LensProfileDistortionScale.LensProfileFilename.LensProfileIsEmbedded.LensProfileName.LensProfileSetup.LensProfileVignettingScale.OverrideLookVignette.ParametricHighlightSplit.ParametricMidtoneSplit.ParametricShadowSplit.PostCropVignetteStyle.RawFileName.Shadows.SplitToningBalance.ToneCurve.ToneCurveBlue.ToneCurveGreen.ToneCurveName.ToneCurveName2012.ToneCurveRed.ToneMapStrength.UprightCenterMode.UprightCenterNormX.UprightCenterNormY.UprightFocalLength35mm.UprightFocalMode.UprightFourSegmentsCount.UprightPreview.UprightTransformCount.UprightVersion.Version.VignetteMidpoint".split("."), dr = /* @__PURE__ */ new Set([
-	...sr,
-	...lr,
-	...ur
-]), ei = /^[A-Z][A-Za-z0-9]{1,40}$/, ti = (e) => Object.keys(e).filter((n) => ei.test(n) && !dr.has(n) && !((e) => e === 0 || e === !1 || e === "")(e[n])), 
+], dr = /* @__PURE__ */ "AllowFastRender.AllowFilters.AlreadyApplied.AsShotTemperature.AsShotTint.AutoBrightness.AutoContrast.AutoExposure.AutoGrayscaleMix.AutoLateralCA.AutoShadows.AutoTone.AutoToneDigest.AutoToneDigestNoSat.AutoWhiteVersion.Brightness.CameraProfileDigest.ChromaticAberrationB.ChromaticAberrationR.ColorGradeBlending.CompatibleVersion.Contrast.CropConstrainAspectRatio.CropConstrainToUnitSquare.CropConstrainToWarp.CropUnitsPerInch.CurveRefineSaturation.CustomTemperature.CustomTint.Defringe.DefringeGreenHueHi.DefringeGreenHueLo.DefringePurpleHueHi.DefringePurpleHueLo.EnableCalibration.EnableCircularGradientBasedCorrections.EnableColorAdjustments.EnableDetail.EnableDistractionRemoval.EnableEffects.EnableGradientBasedCorrections.EnableGrayscaleMix.EnableLensCorrections.EnableMaskGroupBasedCorrections.EnablePaintBasedCorrections.EnableRedEye.EnableRetouch.EnableSplitToning.EnableToneCurve.EnableTransform.FillLight.GlowRange.GlowSpread.GlowStyle.GlowWarmth.GrainSeed.HDRMaxValue.HasCrop.HasSettings.HighlightRecovery.HueAdjustment.InternalAutoLateralCA.LensManualDistortionAmount.LensProfileChromaticAberrationScale.LensProfileDigest.LensProfileDistortionScale.LensProfileFilename.LensProfileIsEmbedded.LensProfileName.LensProfileSetup.LensProfileVignettingScale.MissingCameraProfile.MissingCameraProfileDigest.OverrideLookVignette.ParametricHighlightSplit.ParametricMidtoneSplit.ParametricShadowSplit.PostCropVignetteStyle.RawFileName.SDRBlend.SDRBrightness.SDRClarity.SDRContrast.SDRHighlights.SDRShadows.SDRWhites.Shadows.SplitToningBalance.ToneCurve.ToneCurveBlue.ToneCurveGreen.ToneCurveName.ToneCurveName2012.ToneCurveRed.ToneMapStrength.UprightCenterMode.UprightCenterNormX.UprightCenterNormY.UprightDependentDigest.UprightFocalLength35mm.UprightFocalMode.UprightFourSegmentsCount.UprightGuidedDependentDigest.UprightPreview.UprightTransformCount.UprightVersion.Version.VignetteMidpoint".split("."), ei = /* @__PURE__ */ new Set([
+	...cr,
+	...ur,
+	...dr
+]), ti = /^[A-Z][A-Za-z0-9]{1,40}$/, ni = (e) => Object.keys(e).filter((n) => ti.test(n) && !ei.has(n) && !((e) => e === 0 || e === !1 || e === "")(e[n])), 
 // src/develop/settings.ts
-ni = {
+ri = {
 	edit: null,
 	features: [],
 	unknown: [],
 	unreadable: !0
-}, ri = /^\s*(?:s\s*=\s*)?\{[^]*\}\s*$/, ii = -999999, ai = /* @__PURE__ */ new Set([
+}, ii = /^\s*(?:s\s*=\s*)?\{[^]*\}\s*$/, ai = -999999, oi = /* @__PURE__ */ new Set([
 	"AB",
 	"BC",
 	"CD",
 	"DA"
-]), oi = (e, n, r) => {
+]), si = (e, n, r) => {
 	let i = e[n];
 	return typeof i == "number" ? i : r;
 };
-async function si(e, n) {
-	if (!ri.test(e)) return ni;
-	let r = (await ne(new File([e], "settings")))?.settings ?? {}, i = Object.fromEntries(Object.entries(r).filter(([, e]) => e !== ii)), a = new Set(function(e, n) {
-		let r = {
-			masks: ir(e, er),
-			spots: ir(e, tr),
-			perspective: rr(n, on) || typeof n.PerspectiveScale == "number" && n.PerspectiveScale !== 100,
-			lens: rr(n, sn),
-			parametricCurve: rr(n, cn),
-			calibration: rr(n, ln),
-			blackAndWhiteMix: n.ConvertToGrayscale === !0 && rr(n, un),
-			profile: or(e, n),
-			pointColour: ir(e, ["PointColors"]),
+async function ci(e, n) {
+	if (!ii.test(e)) return ri;
+	let r = (await re(new File([e], "settings")))?.settings ?? {}, i = Object.fromEntries(Object.entries(r).filter(([, e]) => e !== ai)), a = new Set(function(e, n) {
+		let r = ar(e, ["FilterList"]), i = r && rr.test(e), a = {
+			masks: ar(e, tr),
+			spots: ar(e, nr),
+			perspective: $(n, sn) || typeof n.PerspectiveScale == "number" && n.PerspectiveScale !== 100,
+			lens: $(n, cn),
+			parametricCurve: $(n, ln),
+			calibration: $(n, un),
+			blackAndWhiteMix: n.ConvertToGrayscale === !0 && $(n, dn),
+			profile: sr(e, n),
+			pointColour: ar(e, ["PointColors"]),
 			lensBlur: /\bLensBlur\s*=\s*\{[^}]*\bActive\s*=\s*true/.test(e),
-			hdr: rr(n, ["HDREditMode"]),
-			relativeWhiteBalance: rr(n, dn),
-			olderProcess: Number.parseFloat(String(n.ProcessVersion)) < an
+			hdr: $(n, ["HDREditMode"]),
+			relativeWhiteBalance: $(n, er),
+			olderProcess: Number.parseFloat(String(n.ProcessVersion)) < on,
+			noiseReduction: i,
+			effects: $(n, ["Glow"]),
+			otherTools: r && !i || ar(e, ["RedEyeInfo", "AILook"])
 		};
-		return en.filter((e) => r[e]);
+		return rn.filter((e) => a[e]);
 	}(e, i));
-	Object.keys(i).length < Object.keys(r).length && a.add("autoTone"), i.WhiteBalance !== void 0 && i.WhiteBalance !== "As Shot" && (i.WhiteBalance = "Custom");
+	Object.keys(i).length < Object.keys(r).length && a.add("autoTone"), n.raw && i.SharpenRadius !== void 0 && (i.Sharpness ??= 0, i.ColorNoiseReduction ??= 0), i.WhiteBalance !== void 0 && i.WhiteBalance !== "As Shot" && (i.WhiteBalance = "Custom");
 	let o = { ...(await z({
 		name: "",
 		settings: i
 	}))?.params }, s = function(e) {
 		let n = {
-			left: oi(e, "CropLeft", 0),
-			top: oi(e, "CropTop", 0),
-			right: oi(e, "CropRight", 1),
-			bottom: oi(e, "CropBottom", 1),
-			angle: oi(e, "CropAngle", 0)
+			left: si(e, "CropLeft", 0),
+			top: si(e, "CropTop", 0),
+			right: si(e, "CropRight", 1),
+			bottom: si(e, "CropBottom", 1),
+			angle: si(e, "CropAngle", 0)
 		};
 		return n.left === 0 && n.top === 0 && n.right === 1 && n.bottom === 1 && n.angle === 0 ? null : n;
 	}(i);
-	return s && (ai.has(n.orientation) && n.aspect > 0 && !a.has("perspective") ? Object.assign(o, function(e, n, r) {
+	return s && (oi.has(n.orientation) && n.aspect > 0 && !a.has("perspective") ? Object.assign(o, function(e, n, r) {
 		let i = e.angle * Math.PI / 180, a = (e, a) => {
 			let [o, s] = (
 			// src/develop/crop.ts
@@ -8604,20 +8609,20 @@ async function si(e, n) {
 	}(s, n.rotation, n.aspect)) : a.add("crop")), {
 		edit: function(e, n) {
 			let r = Object.keys(e).filter((r) => function(e, n, r) {
-				if (K(e)) {
-					let i = r ? q.raw : q.rendered;
-					return n[e] !== (i[e] ?? tt[e]);
+				if (G(e)) {
+					let i = r ? K.raw : K.rendered;
+					return n[e] !== nt[e] && n[e] !== i[e];
 				}
 				let { hsl: i, toneCurve: a, colorGrading: o, vignette: s, grain: c } = n;
 				switch (e) {
-					case "hsl": return !!i && !Object.values(i).every(J);
-					case "toneCurve": return !!a && !Y(a);
+					case "hsl": return !!i && !Object.values(i).every(q);
+					case "toneCurve": return !!a && !J(a);
 					case "colorGrading": return !!o && ![
 						o.shadows,
 						o.midtones,
 						o.highlights,
 						o.global
-					].every(nt);
+					].every(rt);
 					case "vignette": return !!s && s.amount !== 0;
 					case "grain": return !!c && c.amount !== 0;
 					default: return !0;
@@ -8625,8 +8630,8 @@ async function si(e, n) {
 			}(r, e, n));
 			return r.length === 0 ? null : Object.fromEntries(r.map((n) => [n, e[n]]));
 		}(o, n.raw),
-		features: rn(a),
-		unknown: ti(i),
+		features: an(a),
+		unknown: ni(i),
 		unreadable: !1
 	};
 }
@@ -8638,8 +8643,8 @@ Object.assign(globalThis, { sqlite3ApiConfig: { disable: { vfs: {
 	"opfs-sahpool": !0,
 	"opfs-wl": !0
 } } } });
-var ci = null;
-async function li(e) {
+var li = null;
+async function ui(e) {
 	let n = await fetch(e);
 	if (!n.ok) throw Error(`the catalogue reader couldn't be loaded (${n.status})`);
 	return (
@@ -8664,7 +8669,7 @@ async function li(e) {
 			}(n, e.map((e) => e.id)).map(({ id: e, text: n }) => [e, n]));
 			for (let n of e) {
 				let e = r.get(n.id);
-				e !== void 0 && (yield [n, e === null ? ni : await si(e, n)]);
+				e !== void 0 && (yield [n, e === null ? ri : await ci(e, n)]);
 			}
 		}
 		return {
@@ -8677,7 +8682,7 @@ async function li(e) {
 							$iVersion: 1,
 							$szOsFile: s.sizeof,
 							$mxPathname: 64,
-							$zName: r.allocCString(X, !1)
+							$zName: r.allocCString(Y, !1)
 						});
 						let f = () => c(n.SQLITE_READONLY), p = () => l;
 						e.vfs.installVfs({
@@ -8725,7 +8730,7 @@ async function li(e) {
 					let r = new e.oo1.DB({
 						filename: a,
 						flags: "r",
-						vfs: X
+						vfs: Y
 					});
 					return {
 						rows: (e, n) => r.exec({
@@ -8824,20 +8829,21 @@ async function li(e) {
 							}(e, i),
 							photos: i,
 							collections: function(e, n, r) {
-								let i = e.rows("SELECT id_local AS id, creationId AS kind, name, parent, systemOnly AS system FROM AgLibraryCollection ORDER BY id_local"), a = new Map(i.map((e) => [e.id, e])), o = /* @__PURE__ */ new Map();
+								let i = e.rows("SELECT id_local AS id, creationId AS kind, name, parent, systemOnly AS system FROM AgLibraryCollection ORDER BY id_local"), a = new Map(i.map((e) => [e.id, e])), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Set();
 								for (let e of i) {
 									let n = ee(e, a);
 									e.kind === S ? r.smartCollections++ : e.kind === b && Number(e.system) === 0 && n !== "" ? o.set(e.id, {
 										name: n,
 										photos: []
-									}) : e.kind !== x && r.otherCollections++;
+									}) : e.kind !== x && s.add(e.id);
 								}
-								let s = new Set(n.map((e) => e.id));
+								let c = new Set(n.map((e) => e.id)), l = /* @__PURE__ */ new Set();
 								for (let { collection: n, image: r } of e.rows("SELECT collection, image FROM AgLibraryCollectionImage ORDER BY rowid")) {
+									s.has(n) && l.add(n);
 									let e = w(r);
-									e !== null && s.has(e) && o.get(n)?.photos.push(e);
+									e !== null && c.has(e) && o.get(n)?.photos.push(e);
 								}
-								return [...o.values()];
+								return r.otherCollections = l.size, [...o.values()];
 							}(e, i, r),
 							leftOut: r
 						};
@@ -8849,18 +8855,18 @@ async function li(e) {
 		};
 	})(await s(await n.arrayBuffer()));
 }
-async function ui(e) {
-	if (e.call === "open") return (await (ci ??= li(e.wasm))).open(function(e) {
+async function di(e) {
+	if (e.call === "open") return (await (li ??= ui(e.wasm))).open(function(e) {
 		let n = new FileReaderSync();
 		return F(e.size, (r, i) => new Uint8Array(n.readAsArrayBuffer(e.slice(r, i))));
 	}(e.copy));
-	if (!ci) throw Error("no catalogue is open");
-	let { survey: n, edits: r } = await ci;
+	if (!li) throw Error("no catalogue is open");
+	let { survey: n, edits: r } = await li;
 	return e.call === "survey" ? n(e.photos) : r(e.photos);
 }
 addEventListener("message", (e) => {
 	let n = e.data, r = (e) => postMessage(e);
-	ui(n).then((e) => r({
+	di(n).then((e) => r({
 		id: n.id,
 		answer: e
 	}), (e) => r(e instanceof f ? {

@@ -40,7 +40,7 @@ export interface CatalogueLeftOut {
   /** Photos whose file, folder or root folder record is missing. */
   incomplete: number;
   smartCollections: number;
-  /** Quick, print, book, slideshow and web collections. */
+  /** Quick, print, book, slideshow and web collections that hold photos. */
   otherCollections: number;
   /** Photos whose colour label is named after no colour. */
   namedLabels: number;

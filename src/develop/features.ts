@@ -58,6 +58,7 @@ const GREY_MIXER = ["Red", "Orange", "Yellow", "Green", "Aqua", "Blue", "Purple"
 const RELATIVE_BALANCE = ["IncrementalTemperature", "IncrementalTint"];
 const MASKS = ["MaskGroupBasedCorrections", "PaintBasedCorrections", "GradientBasedCorrections", "CircularGradientBasedCorrections"];
 const SPOTS = ["RetouchAreas", "RetouchInfo"];
+const AI_DENOISE = /\bTitle\s*=\s*"[^"]*\/Filter\/Title\/Denoise\b/;
 
 /** Profiles every photo starts on. */
 const DEFAULT_PROFILE = /^(Adobe |ACR |Embedded)/;
@@ -75,6 +76,8 @@ function usesProfile(text: string, { CameraProfile }: Settings): boolean {
 }
 
 export function featuresIn(text: string, settings: Settings): Feature[] {
+  const isFiltered = holdsEntries(text, ["FilterList"]);
+  const isDenoised = isFiltered && AI_DENOISE.test(text);
   const found: Partial<Record<Feature, boolean>> = {
     masks: holdsEntries(text, MASKS),
     spots: holdsEntries(text, SPOTS),
@@ -89,13 +92,16 @@ export function featuresIn(text: string, settings: Settings): Feature[] {
     hdr: isSet(settings, ["HDREditMode"]),
     relativeWhiteBalance: isSet(settings, RELATIVE_BALANCE),
     olderProcess: Number.parseFloat(String(settings.ProcessVersion)) < PROCESS_2012,
+    noiseReduction: isDenoised,
+    effects: isSet(settings, ["Glow"]),
+    otherTools: (isFiltered && !isDenoised) || holdsEntries(text, ["RedEyeInfo", "AILook"]),
   };
-  return CATALOGUE_FEATURES.filter((feature) => found[feature]);
+  return FEATURES.filter((feature) => found[feature]);
 }
 
 const SEEN_BY_FEATURES = [
   ...PERSPECTIVE, ...LENS, ...PARAMETRIC, ...CALIBRATION, ...GREY_MIXER, ...RELATIVE_BALANCE,
-  "PerspectiveScale", "ConvertToGrayscale", "CameraProfile", "HDREditMode", "ProcessVersion",
+  "PerspectiveScale", "ConvertToGrayscale", "CameraProfile", "HDREditMode", "ProcessVersion", "Glow",
 ];
 
 const HUES = ["Red", "Orange", "Yellow", "Green", "Aqua", "Blue", "Purple", "Magenta"];
@@ -116,20 +122,22 @@ const SEEN_BY_MAPPING = [
 /** Settings that choose how a tool works, or describe the photo or the file:
  *  nothing is lost with them that a feature above doesn't already name. */
 const NOTHING_LOST = [
-  "AllowFastRender", "AlreadyApplied", "AsShotTemperature", "AsShotTint", "AutoBrightness", "AutoContrast", "AutoExposure", "AutoGrayscaleMix",
+  "AllowFastRender", "AllowFilters", "AlreadyApplied", "AsShotTemperature", "AsShotTint", "AutoBrightness", "AutoContrast", "AutoExposure", "AutoGrayscaleMix",
   "AutoLateralCA", "AutoShadows", "AutoTone", "AutoToneDigest", "AutoToneDigestNoSat", "AutoWhiteVersion", "Brightness", "CameraProfileDigest",
-  "ChromaticAberrationB", "ChromaticAberrationR", "ColorGradeBlending", "Contrast", "CropConstrainAspectRatio", "CropConstrainToWarp",
-  "CropUnitsPerInch", "CustomTemperature", "CustomTint", "Defringe", "DefringeGreenHueHi", "DefringeGreenHueLo", "DefringePurpleHueHi",
-  "DefringePurpleHueLo", "EnableCalibration", "EnableCircularGradientBasedCorrections", "EnableColorAdjustments", "EnableDetail", "EnableEffects",
-  "EnableGradientBasedCorrections", "EnableGrayscaleMix", "EnableLensCorrections", "EnableMaskGroupBasedCorrections", "EnablePaintBasedCorrections",
-  "EnableRedEye", "EnableRetouch", "EnableSplitToning", "EnableToneCurve", "EnableTransform", "FillLight", "GrainSeed", "HasCrop", "HasSettings",
-  "HighlightRecovery", "HueAdjustment", "InternalAutoLateralCA", "LensManualDistortionAmount", "LensProfileChromaticAberrationScale",
+  "ChromaticAberrationB", "ChromaticAberrationR", "ColorGradeBlending", "CompatibleVersion", "Contrast", "CropConstrainAspectRatio", "CropConstrainToUnitSquare",
+  "CropConstrainToWarp", "CropUnitsPerInch", "CurveRefineSaturation", "CustomTemperature", "CustomTint", "Defringe", "DefringeGreenHueHi",
+  "DefringeGreenHueLo", "DefringePurpleHueHi", "DefringePurpleHueLo", "EnableCalibration", "EnableCircularGradientBasedCorrections",
+  "EnableColorAdjustments", "EnableDetail", "EnableDistractionRemoval", "EnableEffects", "EnableGradientBasedCorrections", "EnableGrayscaleMix",
+  "EnableLensCorrections", "EnableMaskGroupBasedCorrections", "EnablePaintBasedCorrections", "EnableRedEye", "EnableRetouch", "EnableSplitToning",
+  "EnableToneCurve", "EnableTransform", "FillLight", "GlowRange", "GlowSpread", "GlowStyle", "GlowWarmth", "GrainSeed", "HDRMaxValue", "HasCrop",
+  "HasSettings", "HighlightRecovery", "HueAdjustment", "InternalAutoLateralCA", "LensManualDistortionAmount", "LensProfileChromaticAberrationScale",
   "LensProfileDigest", "LensProfileDistortionScale", "LensProfileFilename", "LensProfileIsEmbedded", "LensProfileName", "LensProfileSetup",
-  "LensProfileVignettingScale", "OverrideLookVignette", "ParametricHighlightSplit", "ParametricMidtoneSplit", "ParametricShadowSplit",
-  "PostCropVignetteStyle", "RawFileName", "Shadows", "SplitToningBalance", "ToneCurve", "ToneCurveBlue", "ToneCurveGreen", "ToneCurveName",
-  "ToneCurveName2012", "ToneCurveRed", "ToneMapStrength", "UprightCenterMode", "UprightCenterNormX", "UprightCenterNormY",
-  "UprightFocalLength35mm", "UprightFocalMode", "UprightFourSegmentsCount", "UprightPreview", "UprightTransformCount", "UprightVersion", "Version",
-  "VignetteMidpoint",
+  "LensProfileVignettingScale", "MissingCameraProfile", "MissingCameraProfileDigest", "OverrideLookVignette", "ParametricHighlightSplit",
+  "ParametricMidtoneSplit", "ParametricShadowSplit", "PostCropVignetteStyle", "RawFileName", "SDRBlend", "SDRBrightness", "SDRClarity", "SDRContrast",
+  "SDRHighlights", "SDRShadows", "SDRWhites", "Shadows", "SplitToningBalance", "ToneCurve", "ToneCurveBlue", "ToneCurveGreen", "ToneCurveName",
+  "ToneCurveName2012", "ToneCurveRed", "ToneMapStrength", "UprightCenterMode", "UprightCenterNormX", "UprightCenterNormY", "UprightDependentDigest",
+  "UprightFocalLength35mm", "UprightFocalMode", "UprightFourSegmentsCount", "UprightGuidedDependentDigest", "UprightPreview", "UprightTransformCount",
+  "UprightVersion", "Version", "VignetteMidpoint",
 ];
 
 const KNOWN = new Set([...SEEN_BY_FEATURES, ...SEEN_BY_MAPPING, ...NOTHING_LOST]);
