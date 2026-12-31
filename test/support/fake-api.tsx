@@ -17,7 +17,14 @@ type Message = string | Record<string, string>;
 type Values = Readonly<Record<string, string | number>>;
 type Props = Record<string, unknown> & { children?: React.ReactNode };
 
-export const folderAt = (path: string, files: Record<string, Uint8Array> = {}) =>
+/** A folder's files by name; a folder in it is another of these. */
+export interface Files {
+  [name: string]: Uint8Array | string | Files;
+}
+const isFolder = (entry: Files[string]): entry is Files => typeof entry === "object" && !(entry instanceof Uint8Array);
+
+/** Reading is all a folder in these tests can do: a write would throw. */
+export const folderAt = (path: string, files: Files = {}): FileSystemDirectoryHandle =>
   ({
     kind: "directory",
     name: path.split("/").pop(),
@@ -26,8 +33,30 @@ export const folderAt = (path: string, files: Record<string, Uint8Array> = {}) =
     async *keys() {
       yield* Object.keys(files);
     },
-    getFileHandle: async (name: string) => ({ kind: "file", name, files }),
+    getDirectoryHandle: async (name: string) => {
+      const inside = files[name];
+      if (!isFolder(inside)) throw new DOMException(name, "NotFoundError");
+      return folderAt(`${path}/${name}`, inside);
+    },
+    getFileHandle: async (name: string) => ({
+      kind: "file",
+      name,
+      files,
+      getFile: async () => {
+        const content = files[name];
+        if (content === undefined || isFolder(content)) throw new DOMException(name, "NotFoundError");
+        return { text: async () => (typeof content === "string" ? content : new TextDecoder().decode(content)) };
+      },
+    }),
   }) as unknown as FileSystemDirectoryHandle;
+
+/** Photos in the folder their path names, whose files stand beside them. */
+export const photosIn = (files: Files, photos: readonly CatalogPhoto[]): CatalogPhoto[] =>
+  photos.map((photo) => {
+    const folder = photo.relPath.split("/").slice(0, -1);
+    const inside = folder.reduce<Files>((at, name) => (at[name] as Files | undefined) ?? {}, files);
+    return { ...photo, folder: folder.join("/"), directoryHandle: folderAt(["D:/Photos", ...folder].join("/"), inside) };
+  });
 
 export const heldPhoto = (relPath: string, more: Partial<CatalogPhoto> = {}): CatalogPhoto =>
   ({

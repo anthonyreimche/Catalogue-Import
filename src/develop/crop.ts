@@ -16,7 +16,7 @@ export interface StoredCrop {
 }
 
 /** Where a point of the stored image shows once turned clockwise. */
-function turned(x: number, y: number, rotation: number): [number, number] {
+export function turned(x: number, y: number, rotation: number): [number, number] {
   switch (rotation) {
     case 90:
       return [1 - y, x];

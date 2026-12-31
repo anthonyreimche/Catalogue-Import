@@ -29,7 +29,7 @@ export function activate(host: SafelightAPI, spawn: () => WorkerLike = () => new
       const t = host.i18n.useT();
       return (
         <host.ui.ToolbarButton
-          title={t("Bring ratings, keywords, collections and edits across from a Lightroom catalogue (.lrcat)")}
+          title={t("Bring ratings, keywords, collections and edits across from a Lightroom catalogue (.lrcat) or from sidecars")}
           onClick={() => host.windows.toggle(WINDOW_ID)}
         >
           {t("Import catalogue…")}

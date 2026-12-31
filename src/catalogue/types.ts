@@ -1,7 +1,9 @@
-// What the reader hands over about a catalogue. Everything here crosses from
+// What a reader hands over about a catalogue, or about the sidecars beside the
+// open folder's photos, which are taken as one. Everything here crosses from
 // the worker to the window, so it is plain data.
 
 import type { ColorLabel, FlagStatus } from "../safelight";
+import type { SidecarKind } from "../sidecars/types";
 
 export interface CatalogueRoot {
   id: number;
@@ -30,8 +32,9 @@ export interface CatalogueCollection {
   photos: number[];
 }
 
-/** What the catalogue holds that the import leaves out, by how many. */
-export interface LeftOut {
+/** What a catalogue holds that the import leaves out, by how many. */
+export interface CatalogueLeftOut {
+  /** Further versions of a photo. */
   virtualCopies: number;
   videos: number;
   /** Photos whose file, folder or root folder record is missing. */
@@ -45,13 +48,23 @@ export interface LeftOut {
   unreadable: number;
 }
 
+/** The same for the sidecars, too. */
+export interface LeftOut extends CatalogueLeftOut {
+  /** Photos whose colour label Safelight doesn't have. */
+  otherLabels: number;
+  /** Photos with several colour labels, of which the first comes across. */
+  moreLabels: number;
+  unreadableSidecars: number;
+}
+
 export interface Catalogue {
-  /** Adobe_DBVersion as stored, such as "1300000". */
+  source: "catalogue" | SidecarKind;
+  /** Adobe_DBVersion as stored, such as "1300000", or the sidecars' versions. */
   version: string;
   roots: CatalogueRoot[];
   photos: CataloguePhoto[];
   collections: CatalogueCollection[];
-  leftOut: LeftOut;
+  leftOut: Partial<LeftOut>;
 }
 
 /** A photo's develop settings as the catalogue writes them, "s = { … }"; null
@@ -69,7 +82,11 @@ export type CatalogueErrorCode =
   | "damaged"
   | "in-use"
   | "changed"
-  | "no-catalogue";
+  | "no-catalogue"
+  /** No folder is open to look for sidecars in. */
+  | "no-folder"
+  | "no-darktable-sidecars"
+  | "no-capture-one-settings";
 
 export interface CatalogueProblem {
   code: CatalogueErrorCode;

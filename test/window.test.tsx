@@ -69,7 +69,7 @@ describe("the preview", () => {
     expect(photoOf(rig, "a.NEF")).toMatchObject({ rating: 2, flag: "pick" });
     expect(rig.patches).toEqual([]);
 
-    press("Back to the catalogue");
+    press("Back to the preview");
     await screen.findByText("What comes across");
     fireEvent.click(screen.getByRole("radio", { name: "Replace" }));
     press("Import");
@@ -77,7 +77,7 @@ describe("the preview", () => {
     expect(photoOf(rig, "a.NEF").rating).toBe(5);
     expect(rig.patches).toEqual([{ photoId: "id:a.NEF", params: { exposure: 0.5, contrast: 0, tint: 0, temperature: 5000 } }]);
 
-    press("Back to the catalogue");
+    press("Back to the preview");
     await screen.findByText("What comes across");
     expect(screen.getByRole("radio", { name: "Keep as they are" }).getAttribute("aria-checked"), "asked anew each time").toBe("true");
   });

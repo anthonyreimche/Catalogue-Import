@@ -1,6 +1,10 @@
 # Third-party notices
 
-Catalogue Import bundles these.
+Catalogue Import bundles or builds on these.
+
+## darktable
+
+`src/sidecars/darktable-history.ts`, `darktable-xmp.ts` and `blob.ts` follow darktable's source, <https://github.com/darktable-org/darktable>: the sidecar format and its encoding (`src/common/exif.cc`, Copyright (C) 2009-2026 darktable developers), the struct layouts, defaults and versions of its modules (`src/iop/exposure.c`, Copyright (C) 2009-2026 darktable developers; `crop.c`, Copyright (C) 2021-2026 darktable developers; `ashift.c`, Copyright (C) 2016-2026 darktable developers; `flip.c`, `temperature.c` and `channelmixerrgb.c`), the blending settings (`src/develop/blend.h`) and the module names (`src/common/iop_order.c`). They are rewritten in TypeScript. darktable is free software under the GNU General Public License, version 3 or later, as Catalogue Import is: see `LICENSE`.
 
 ## SQLite
 

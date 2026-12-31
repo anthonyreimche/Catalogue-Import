@@ -47,6 +47,7 @@ describe("Catalogue Import in other languages", () => {
   });
 
   it("names no other program but as the kind of file it reads", () => {
-    for (const key of KEYS) expect(key.replaceAll("Lightroom catalogue (.lrcat)", ""), key).not.toMatch(/lightroom|adobe|darktable|capture one/i);
+    const FILES = ["Lightroom catalogue (.lrcat)", "Capture One settings (.cos)", "darktable sidecars (.xmp)", "darktable sidecar (.xmp)"];
+    for (const key of KEYS) expect(FILES.reduce((text, file) => text.replaceAll(file, ""), key), key).not.toMatch(/lightroom|adobe|darktable|capture one/i);
   });
 });

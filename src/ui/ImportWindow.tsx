@@ -1,9 +1,9 @@
 import type { Controller, ImportState, Phase, Preview } from "../import/controller";
-import { KINDS, type Kind, type Offer } from "../import/plan";
+import { KINDS_FROM, type Kind, type Offer } from "../import/plan";
 import type { ImportResult } from "../import/apply";
-import type { LeftOut } from "../catalogue/types";
+import type { Catalogue, LeftOut } from "../catalogue/types";
 import { React, api } from "../rt";
-import { FEATURE_WORDS, KIND_TIPS, KIND_WORDS, LEFT_OUT_WORDS, PROBLEM_WORDS, WORK_WORDS } from "./words";
+import { DEVELOP_TIPS, FEATURE_WORDS, KIND_TIPS, KIND_WORDS, LEFT_OUT_WORDS, PROBLEM_WORDS, WORK_WORDS } from "./words";
 
 const FOLDERS_MAX_HEIGHT = 180;
 const COLLECTIONS_CATEGORY = "library";
@@ -20,7 +20,7 @@ function CopyReport({ report }: { report: string }) {
     );
   return (
     <Button
-      title={t("Copies the catalogue's version and counts as text, to paste into an issue on this extension's page. It holds no paths, photo names, keywords or collection names.")}
+      title={t("Copies the format's version and the counts as text, to paste into an issue on this extension's page. It holds no paths, photo names, keywords or collection names.")}
       onClick={() => void copy()}
     >
       {t("Copy report")}
@@ -28,25 +28,40 @@ function CopyReport({ report }: { report: string }) {
   );
 }
 
-function ChooseFolder({ controller, primary = false, again = true }: { controller: Controller; primary?: boolean; again?: boolean }) {
+function StartOver({ controller, primary = false }: { controller: Controller; primary?: boolean }) {
   const { Button } = api.ui;
   const t = api.i18n.useT();
   return (
-    <Button variant={primary ? "primary" : "secondary"} onClick={() => void controller.chooseFolder()}>
-      {again ? t("Choose another folder…") : t("Choose folder…")}
+    <Button variant={primary ? "primary" : "secondary"} onClick={controller.startOver}>
+      {t("Start over")}
     </Button>
   );
 }
 
 function Start({ controller }: { controller: Controller }) {
-  const { Stack, Row, Text } = api.ui;
+  const { Stack, Row, Text, Section, Button } = api.ui;
   const t = api.i18n.useT();
   return (
-    <Stack gap={12}>
-      <Text>{t("Choose the folder that holds your Lightroom catalogue (.lrcat). It is copied first, and never written to.")}</Text>
-      <Row>
-        <ChooseFolder controller={controller} primary again={false} />
-      </Row>
+    <Stack gap={16}>
+      <Section title={<Heading>{t("From a catalogue")}</Heading>}>
+        <Stack gap={12}>
+          <Text>{t("Choose the folder that holds your Lightroom catalogue (.lrcat). It is copied first, and never written to.")}</Text>
+          <Row>
+            <Button variant="primary" onClick={() => void controller.chooseFolder()}>
+              {t("Choose folder…")}
+            </Button>
+          </Row>
+        </Stack>
+      </Section>
+      <Section title={<Heading>{t("From sidecars")}</Heading>}>
+        <Stack gap={12}>
+          <Text>{t("Read the files another program left beside the open folder's photos. They are never written to.")}</Text>
+          <Row gap={8}>
+            <Button onClick={() => void controller.openSidecars("captureOne")}>{t("Capture One settings (.cos)")}</Button>
+            <Button onClick={() => void controller.openSidecars("darktable")}>{t("darktable sidecars (.xmp)")}</Button>
+          </Row>
+        </Stack>
+      </Section>
     </Stack>
   );
 }
@@ -63,7 +78,7 @@ function ChooseCatalogue({ controller, catalogues }: { controller: Controller; c
         <Button variant="primary" onClick={() => void controller.openCatalogue(name)}>
           {t("Open")}
         </Button>
-        <ChooseFolder controller={controller} />
+        <StartOver controller={controller} />
       </Row>
     </Stack>
   );
@@ -95,7 +110,7 @@ function Problem({ controller, phase }: { controller: Controller; phase: PhaseOf
         {missing && <div>{t("Missing: {names}", { names: missing.join(", ") })}</div>}
       </Callout>
       <Row gap={8}>
-        <ChooseFolder controller={controller} primary />
+        <StartOver controller={controller} primary />
         <CopyReport report={phase.report} />
       </Row>
     </Stack>
@@ -109,7 +124,7 @@ function Failed({ controller, phase }: { controller: Controller; phase: PhaseOf<
     <Stack gap={12}>
       <Callout tone="error" role="alert">{t("It stopped: {reason}", { reason: phase.message })}</Callout>
       <Row>
-        <ChooseFolder controller={controller} primary />
+        <StartOver controller={controller} primary />
       </Row>
     </Stack>
   );
@@ -164,12 +179,12 @@ function CatalogueFolders({ controller, preview }: { controller: Controller; pre
   );
 }
 
-function KindRow({ controller, kind, offer, on }: { controller: Controller; kind: Kind; offer: Offer; on: boolean }) {
+function KindRow({ controller, source, kind, offer, on }: { controller: Controller; source: Catalogue["source"]; kind: Kind; offer: Offer; on: boolean }) {
   const { Row, Text, Checkbox } = api.ui;
   const t = api.i18n.useT();
   const needsCollections = kind === "collections" && offer.fresh > 0 && !controller.collectionsReady();
   const nothing = offer.fresh + offer.taken === 0;
-  const tip = KIND_TIPS[kind];
+  const tip = kind === "develop" ? DEVELOP_TIPS[source] : KIND_TIPS[kind];
   const counts = [
     t("{count} photos", { count: offer.fresh }),
     ...(offer.taken > 0 ? [kind === "develop" ? t("{count} already edited here", { count: offer.taken }) : t("{count} already set here", { count: offer.taken })] : []),
@@ -192,13 +207,15 @@ function WhatComes({ controller, state, preview }: { controller: Controller; sta
   const { Section, Stack, Row, Button, Field, SegmentedControl } = api.ui;
   const t = api.i18n.useT();
   const { kinds } = preview.tally;
-  const anyTaken = KINDS.some((kind) => state.picked[kind] && kinds[kind].taken > 0);
+  const { source } = preview.catalogue;
+  const shown = KINDS_FROM[source];
+  const anyTaken = shown.some((kind) => state.picked[kind] && kinds[kind].taken > 0);
   const needsCollections = kinds.collections.fresh > 0 && !controller.collectionsReady();
   return (
     <Section title={<Heading>{t("What comes across")}</Heading>}>
       <Stack gap={8}>
-        {KINDS.map((kind) => (
-          <KindRow key={kind} controller={controller} kind={kind} offer={kinds[kind]} on={state.picked[kind]} />
+        {shown.map((kind) => (
+          <KindRow key={kind} controller={controller} source={source} kind={kind} offer={kinds[kind]} on={state.picked[kind]} />
         ))}
         {needsCollections && (
           <Row justify="flex-end">
@@ -213,8 +230,8 @@ function WhatComes({ controller, state, preview }: { controller: Controller; sta
               value={state.own}
               onChange={(value) => controller.setOwn(value === "replace" ? "replace" : "keep")}
               options={[
-                { value: "keep", label: t("Keep as they are"), title: t("A rating, flag, colour label or edit you made in Safelight stays, and the catalogue's is left out.") },
-                { value: "replace", label: t("Replace"), title: t("The catalogue's rating, flag, colour label or edit takes the place of yours. Masks, spots and other extensions' effects stay. Each edit is one step in the photo's history, so it can be undone.") },
+                { value: "keep", label: t("Keep as they are"), title: t("A rating, flag, colour label or edit you made in Safelight stays, and the one from the import is left out.") },
+                { value: "replace", label: t("Replace"), title: t("The rating, flag, colour label or edit from the import takes the place of yours. Masks, spots and other extensions' effects stay. Each edit is one step in the photo's history, so it can be undone.") },
               ]}
             />
           </Field>
@@ -229,7 +246,7 @@ function WhatStays({ preview }: { preview: Preview }) {
   const t = api.i18n.useT();
   const { features, unreadableSettings } = preview.tally;
   const { leftOut } = preview.catalogue;
-  const missing = (Object.keys(LEFT_OUT_WORDS) as (keyof LeftOut)[]).filter((key) => leftOut[key] > 0);
+  const missing = (Object.keys(LEFT_OUT_WORDS) as (keyof LeftOut)[]).filter((key) => leftOut[key]);
   return (
     <>
       {(features.size > 0 || unreadableSettings > 0) && (
@@ -243,7 +260,7 @@ function WhatStays({ preview }: { preview: Preview }) {
         </Section>
       )}
       {missing.length > 0 && (
-        <Section title={<Heading>{t("Left out of the whole catalogue")}</Heading>}>
+        <Section title={<Heading>{t("Left out altogether")}</Heading>}>
           <Stack gap={4}>
             {missing.map((key) => (
               <Counted key={key} name={t(LEFT_OUT_WORDS[key])} value={String(leftOut[key])} />
@@ -256,26 +273,28 @@ function WhatStays({ preview }: { preview: Preview }) {
 }
 
 function PreviewView({ controller, state, preview }: { controller: Controller; state: ImportState; preview: Preview }) {
-  const { Stack, Row, Button, Callout } = api.ui;
+  const { Stack, Row, Text, Button, Callout } = api.ui;
   const t = api.i18n.useT();
   const { kinds } = preview.tally;
+  const { source, photos } = preview.catalogue;
   const comes = (kind: Kind) =>
     state.picked[kind] && kinds[kind].fresh + (state.own === "replace" ? kinds[kind].taken : 0) > 0 && (kind !== "collections" || controller.collectionsReady());
   return (
     <Stack gap={16}>
+      {source !== "catalogue" && <Text>{t("{count} photos here have a sidecar", { count: photos.length })}</Text>}
       {!preview.folderOpen && <Callout tone="warning">{t("Open the folder your photos are in, then import. This window keeps the catalogue meanwhile.")}</Callout>}
-      {preview.folderOpen && preview.match.pairs.length === 0 && (
+      {source === "catalogue" && preview.folderOpen && preview.match.pairs.length === 0 && (
         <Callout tone="warning">{t("None of the catalogue's photos are in the open folder. Open the folder they are in, or locate the one that moved.")}</Callout>
       )}
-      <CatalogueFolders controller={controller} preview={preview} />
+      {source === "catalogue" && <CatalogueFolders controller={controller} preview={preview} />}
       <WhatComes controller={controller} state={state} preview={preview} />
       <WhatStays preview={preview} />
       <Row gap={8}>
-        <Button variant="primary" disabled={!KINDS.some(comes)} onClick={() => void controller.run()}>
+        <Button variant="primary" disabled={!KINDS_FROM[source].some(comes)} onClick={() => void controller.run()}>
           {t("Import")}
         </Button>
         <CopyReport report={preview.report} />
-        <ChooseFolder controller={controller} />
+        <StartOver controller={controller} />
       </Row>
     </Stack>
   );
@@ -293,13 +312,13 @@ function Done({ controller, result }: { controller: Controller; result: ImportRe
         <Counted name={t("Ratings, flags, colour labels and keywords")} value={t("{count} photos", { count: result.metadata })} />
         <Counted name={t("Develop settings")} value={t("{count} photos", { count: result.developed })} />
         {result.kept > 0 && <Counted name={t("Edits kept as they were")} value={t("{count} photos", { count: result.kept })} />}
-        <Counted name={t("Collections")} value={String(result.collections)} />
+        {result.collections > 0 && <Counted name={t("Collections")} value={String(result.collections)} />}
         {result.refused.map(({ name, reason }) => (
           <Counted key={name} name={name} value={reason} />
         ))}
       </Stack>
       <Row gap={8}>
-        <Button onClick={() => void controller.back()}>{t("Back to the catalogue")}</Button>
+        <Button onClick={() => void controller.back()}>{t("Back to the preview")}</Button>
       </Row>
     </Stack>
   );

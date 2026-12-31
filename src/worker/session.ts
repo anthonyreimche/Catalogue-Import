@@ -4,6 +4,7 @@ import type { Sqlite3Static } from "@sqlite.org/sqlite-wasm";
 import { developSettings, readCatalogue } from "../catalogue/read";
 import { openReadOnly, type ByteSource, type ReadOnlyDatabase } from "../catalogue/sqlite";
 import type { Catalogue } from "../catalogue/types";
+import { editsOf, surveyOf } from "../develop/answers";
 import type { Edit } from "../develop/changes";
 import { developFrom, UNREADABLE, type Developed } from "../develop/settings";
 import type { PhotoRequest, SettingsAnswer } from "./messages";
@@ -32,19 +33,7 @@ export function createSession(sqlite3: Sqlite3Static): Session {
       db = openReadOnly(sqlite3, source);
       return readCatalogue(db);
     },
-    async survey(photos) {
-      const unknown = new Map<string, number>();
-      const surveys: SettingsAnswer["surveys"] = [];
-      for await (const [{ id }, { edit, features, unreadable, unknown: names }] of developed(photos)) {
-        surveys.push({ id, edited: edit !== null, features, unreadable });
-        for (const name of names) unknown.set(name, (unknown.get(name) ?? 0) + 1);
-      }
-      return { surveys, unknown: [...unknown] };
-    },
-    async edits(photos) {
-      const found: [number, Edit][] = [];
-      for await (const [{ id }, { edit }] of developed(photos)) if (edit) found.push([id, edit]);
-      return found;
-    },
+    survey: (photos) => surveyOf(developed(photos)),
+    edits: (photos) => editsOf(developed(photos)),
   };
 }

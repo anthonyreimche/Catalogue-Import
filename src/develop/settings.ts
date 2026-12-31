@@ -6,13 +6,15 @@ import { mapLightroomToDevelopParams } from "safelight-lightroom-importer/src/ma
 import { parseLrTemplatePreset } from "safelight-lightroom-importer/src/parsers/lrtemplate-parser";
 import { changesIn, type Edit } from "./changes";
 import { cropOf, type StoredCrop } from "./crop";
-import { FEATURES, featuresIn, unknownIn, type Feature } from "./features";
+import { featuresIn, inOrder, unknownIn, type Feature } from "./features";
 
 /** What the settings are read against: the photo as each side has it. */
 export interface DevelopedPhoto {
   raw: boolean;
   /** The catalogue's orientation, "AB" for upright. */
   orientation: string;
+  /** EXIF's orientation, 1 for upright, when the file says it. */
+  exifOrientation?: number;
   /** Degrees Safelight turns the stored image clockwise to show it. */
   rotation: number;
   /** The shown photo's width to its height, or 0 when Safelight doesn't know. */
@@ -82,7 +84,7 @@ export async function developFrom(text: string, photo: DevelopedPhoto): Promise<
 
   return {
     edit: changesIn(params, photo.raw),
-    features: FEATURES.filter((feature) => found.has(feature)),
+    features: inOrder(found),
     unknown: unknownIn(settings),
     unreadable: false,
   };

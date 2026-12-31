@@ -6,5 +6,9 @@
   "{found} of {count} photos found here": {
     "one": "{found} of {count} photo found here",
     "other": "{found} of {count} photos found here"
+  },
+  "{count} photos here have a sidecar": {
+    "one": "{count} photo here has a sidecar",
+    "other": "{count} photos here have a sidecar"
   }
 }

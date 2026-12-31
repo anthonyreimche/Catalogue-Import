@@ -1,7 +1,10 @@
-// The tools in a catalogue's settings that Safelight can't take over, read
-// from the settings themselves, so the person hears which photos lose what.
+// The tools a photo's settings use that Safelight can't take over, so the
+// person hears which photos lose what. For a catalogue they are read here from
+// the settings themselves.
 
-export const FEATURES = [
+import { CONTROLS, type Control } from "safelight-lightroom-importer/src/captureone/mapping";
+
+const CATALOGUE_FEATURES = [
   "masks",
   "spots",
   "perspective",
@@ -18,7 +21,29 @@ export const FEATURES = [
   "olderProcess",
   "autoTone",
 ] as const;
-export type Feature = (typeof FEATURES)[number];
+
+const SIDECAR_FEATURES = [
+  "blending",
+  "orientation",
+  "olderCrop",
+  "toneMapping",
+  "toneRegions",
+  "curvesAndLevels",
+  "blackLevel",
+  "automaticExposure",
+  "channelMixer",
+  "colourTools",
+  "localContrast",
+  "effects",
+  "otherTools",
+] as const;
+
+export type Feature = (typeof CATALOGUE_FEATURES)[number] | (typeof SIDECAR_FEATURES)[number] | Control;
+
+/** Every one, in the order they are told. */
+export const FEATURES: readonly Feature[] = [...new Set<Feature>([...CATALOGUE_FEATURES, ...SIDECAR_FEATURES, ...(Object.keys(CONTROLS) as Control[])])];
+
+export const inOrder = (found: ReadonlySet<Feature>): Feature[] => FEATURES.filter((feature) => found.has(feature));
 
 type Settings = Readonly<Record<string, unknown>>;
 
@@ -65,7 +90,7 @@ export function featuresIn(text: string, settings: Settings): Feature[] {
     relativeWhiteBalance: isSet(settings, RELATIVE_BALANCE),
     olderProcess: Number.parseFloat(String(settings.ProcessVersion)) < PROCESS_2012,
   };
-  return FEATURES.filter((feature) => found[feature]);
+  return CATALOGUE_FEATURES.filter((feature) => found[feature]);
 }
 
 const SEEN_BY_FEATURES = [

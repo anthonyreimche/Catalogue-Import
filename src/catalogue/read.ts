@@ -12,7 +12,7 @@ import {
   type CatalogueCollection,
   type CataloguePhoto,
   type CatalogueRoot,
-  type LeftOut,
+  type CatalogueLeftOut,
   type StoredSettings,
 } from "./types";
 
@@ -72,7 +72,7 @@ const PHOTOS = `
   ORDER BY i.id_local`;
 type PhotoRow = RowOf<"id" | "master" | "rating" | "pick" | "label" | "orientation" | "format" | "file" | "folder" | "root">;
 
-function readPhotos(db: ReadOnlyDatabase, leftOut: LeftOut): CataloguePhoto[] {
+function readPhotos(db: ReadOnlyDatabase, leftOut: CatalogueLeftOut): CataloguePhoto[] {
   const keywords = keywordsByPhoto(db);
   const photos: CataloguePhoto[] = [];
   for (const row of db.rows(PHOTOS) as PhotoRow[]) {
@@ -127,7 +127,7 @@ function nameWithSets(row: CollectionRow, byId: ReadonlyMap<Value, CollectionRow
   return names.filter((name) => name !== "").join(" / ");
 }
 
-function readCollections(db: ReadOnlyDatabase, photos: CataloguePhoto[], leftOut: LeftOut): CatalogueCollection[] {
+function readCollections(db: ReadOnlyDatabase, photos: CataloguePhoto[], leftOut: CatalogueLeftOut): CatalogueCollection[] {
   const rows = db.rows(
     "SELECT id_local AS id, creationId AS kind, name, parent, systemOnly AS system FROM AgLibraryCollection ORDER BY id_local",
   ) as CollectionRow[];
@@ -150,7 +150,7 @@ function readCollections(db: ReadOnlyDatabase, photos: CataloguePhoto[], leftOut
 export function readCatalogue(db: ReadOnlyDatabase): Catalogue {
   const version = guarded(() => checkLayout(db));
   return guarded(() => {
-    const leftOut: LeftOut = {
+    const leftOut: CatalogueLeftOut = {
       virtualCopies: 0,
       videos: 0,
       incomplete: 0,
@@ -160,7 +160,7 @@ export function readCatalogue(db: ReadOnlyDatabase): Catalogue {
       unreadable: 0,
     };
     const photos = readPhotos(db, leftOut);
-    return { version, roots: readRoots(db, photos), photos, collections: readCollections(db, photos, leftOut), leftOut };
+    return { source: "catalogue", version, roots: readRoots(db, photos), photos, collections: readCollections(db, photos, leftOut), leftOut };
   }, version);
 }
 

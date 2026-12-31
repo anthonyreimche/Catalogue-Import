@@ -1,4 +1,4 @@
-// One import from choosing the folder to the last photo written, apart from
+// One import from choosing what to read to the last photo written, apart from
 // how it looks. It outlives the window, so closing that neither stops an
 // import under way nor loses a catalogue that is open.
 
@@ -6,12 +6,15 @@ import manifest from "../../safelight.json";
 import { cataloguesIn, copyCatalogue } from "../catalogue/copy";
 import { CatalogueError, type Catalogue, type CatalogueProblem } from "../catalogue/types";
 import type { AppStore, CatalogPhoto, SafelightAPI } from "../safelight";
+import { sidecarSource } from "../sidecars/source";
+import type { SidecarKind } from "../sidecars/types";
 import { catalogueReader, type WorkerLike } from "../worker/client";
 import type { PhotoRequest } from "../worker/messages";
 import { runImport, type ImportHost, type ImportResult } from "./apply";
 import { matchPhotos, type Match, type Pair } from "./match";
 import { EVERYTHING, tally, type Kind, type OwnValues, type Picked, type Survey, type Tally } from "./plan";
 import { problemReport, reportFor } from "./report";
+import type { Source } from "./source";
 
 const COLLECTIONS_EXTENSION = "com.safelight.collections";
 const COLLECTIONS_COMMAND = "collections";
@@ -20,7 +23,7 @@ const MOVED_FOLDERS = "movedFolders";
 const SURVEY_BATCH = 500;
 const PHOTOS_SETTLE_MS = 500;
 
-export type Work = "copying" | "reading" | "surveying" | "importing";
+export type Work = "copying" | "reading" | "sidecars" | "surveying" | "importing";
 
 export interface Preview {
   /** False with no folder open, or a project that isn't a folder on this computer. */
@@ -52,14 +55,18 @@ export interface Controller {
   store: AppStore<ImportState>;
   chooseFolder(): Promise<void>;
   openCatalogue(name: string): Promise<void>;
+  /** Read the sidecars beside the open folder's photos. */
+  openSidecars(kind: SidecarKind): Promise<void>;
   pick(kind: Kind, on: boolean): void;
   setOwn(own: OwnValues): void;
   /** Ask where a root folder is now. */
   locate(rootId: number): Promise<void>;
   run(): Promise<void>;
   cancel(): void;
-  /** From the result back to the catalogue, matched anew. */
+  /** From the result back to the preview, matched anew. */
   back(): Promise<void>;
+  /** Let what is open go, and choose again. */
+  startOver(): void;
   /** Whether the Collections installed can be handed collections. */
   collectionsReady(): boolean;
   dispose(): void;
@@ -74,6 +81,7 @@ export function createController(api: SafelightAPI, spawn: () => WorkerLike): Co
   const { useCatalogStore, useProjectStore } = api.stores;
 
   let folder: FileSystemDirectoryHandle | null = null;
+  let source: Source | null = null;
   let catalogue: Catalogue | null = null;
   let surveys = new Map<string, Survey>();
   let unknown = new Map<string, number>();
@@ -117,19 +125,20 @@ export function createController(api: SafelightAPI, spawn: () => WorkerLike): Co
     id: listed.id,
     raw: api.library.isRawName(photo.filename),
     orientation: listed.orientation,
+    exifOrientation: photo.exif.orientation,
     rotation: photo.rotation,
     aspect: photo.width > 0 && photo.height > 0 ? photo.width / photo.height : 0,
   });
   /** A photo's survey holds while the photo is turned and shaped as it was. */
   const surveyKey = ({ id, rotation, aspect }: PhotoRequest) => `${id} ${rotation} ${aspect}`;
 
-  async function survey(pairs: readonly Pair[], signal: AbortSignal): Promise<Map<number, Survey>> {
+  async function survey(reading: Source, pairs: readonly Pair[], signal: AbortSignal): Promise<Map<number, Survey>> {
     const requests = pairs.map(requestFor);
     const missing = requests.filter((request) => !surveys.has(surveyKey(request)));
     for (let from = 0; from < missing.length; from += SURVEY_BATCH) {
       progress("surveying", signal)(from / missing.length);
       const batch = missing.slice(from, from + SURVEY_BATCH);
-      const answer = await reader.call("survey", { photos: batch });
+      const answer = await reading.survey(batch);
       signal.throwIfAborted();
       const found = new Map(answer.surveys.map((s) => [s.id, s]));
       for (const request of batch) {
@@ -147,42 +156,75 @@ export function createController(api: SafelightAPI, spawn: () => WorkerLike): Co
     return root ? api.project.pathOf(root) : null;
   }
 
-  async function preview(open: Catalogue, signal: AbortSignal): Promise<Phase> {
+  async function preview(open: Catalogue, opened: Source, signal: AbortSignal): Promise<Phase> {
     const moved = movedFolders();
     const places = new Map(open.roots.flatMap(({ id, path }) => (moved[path] === undefined ? [] : [[id, moved[path]] as const])));
     const path = projectPath();
     const match = matchPhotos(open, path ?? "", path === null ? [] : useCatalogStore.getState().photos, places);
-    const found = tally(match.pairs, await survey(match.pairs, signal), open.collections, isEdited);
+    const found = tally(match.pairs, await survey(opened, match.pairs, signal), open.collections, isEdited);
     return {
       name: "preview",
       preview: { folderOpen: path !== null, catalogue: open, match, tally: found, report: reportFor({ catalogue: open, match, tally: found, unknown, extensionVersion: manifest.version }) },
     };
   }
 
+  /** Reads `from` and shows what it brings. */
+  async function look(from: Source, signal: AbortSignal): Promise<Phase> {
+    surveys = new Map();
+    unknown = new Map();
+    const onProgress = progress(from.work, signal);
+    onProgress(0);
+    const open = await from.load(signal, onProgress);
+    signal.throwIfAborted();
+    source = from;
+    catalogue = open;
+    return preview(open, from, signal);
+  }
+
   const previewAgain = async () => {
     const open = catalogue;
-    if (open) await work((signal) => preview(open, signal));
+    const from = source;
+    if (!open || !from) return;
+    await work((signal) => (open.source === "catalogue" ? preview(open, from, signal) : look(from, signal)));
+  };
+
+  function letGo(): void {
+    source = null;
+    catalogue = null;
+    store.setState({ own: "keep" });
+  }
+
+  const project = () => {
+    const root = projectPath();
+    return root === null ? null : { root, photos: useCatalogStore.getState().photos };
   };
 
   async function openCatalogue(name: string): Promise<void> {
     const dir = folder;
     if (!dir) return;
-    await work(async (signal) => {
-      catalogue = null;
-      store.setState({ own: "keep" });
-      surveys = new Map();
-      unknown = new Map();
-      const onProgress = progress("copying", signal);
-      onProgress(0);
-      const copy = await copyCatalogue(dir, name, api.files.readRange, { signal, onProgress });
-      signal.throwIfAborted();
-      progress("reading", signal)(0);
-      const wasm = new URL(api.assetUrl("dist/sqlite3.wasm"), location.href).href;
-      const open = await reader.call("open", { copy, wasm });
-      signal.throwIfAborted();
-      catalogue = open;
-      return preview(open, signal);
-    });
+    letGo();
+    await work((signal) =>
+      look(
+        {
+          work: "copying",
+          async load(_signal, onProgress) {
+            const copy = await copyCatalogue(dir, name, api.files.readRange, { signal, onProgress });
+            signal.throwIfAborted();
+            progress("reading", signal)(0);
+            const wasm = new URL(api.assetUrl("dist/sqlite3.wasm"), location.href).href;
+            return reader.call("open", { copy, wasm });
+          },
+          survey: (photos) => reader.call("survey", { photos }),
+          edits: (photos) => reader.call("edits", { photos }),
+        },
+        signal,
+      ),
+    );
+  }
+
+  async function openSidecars(kind: SidecarKind): Promise<void> {
+    letGo();
+    await work((signal) => look(sidecarSource(kind, project), signal));
   }
 
   let indexed: { photos: readonly CatalogPhoto[]; byId: ReadonlyMap<string, CatalogPhoto> } | null = null;
@@ -192,14 +234,16 @@ export function createController(api: SafelightAPI, spawn: () => WorkerLike): Co
     return indexed.byId;
   }
 
+  const isFromSidecars = () => catalogue !== null && catalogue.source !== "catalogue";
+  const importName = () => (isFromSidecars() ? api.i18n.t("import from sidecars") : api.i18n.t("import from a catalogue"));
+
   const host: ImportHost = {
     photo: (id) => photosById().get(id),
     isEdited,
     defaults: () => api.develop.normalizeParams({}),
-    beforeBatch: (ids) => api.catalog.beforeBatch(api.i18n.t("import from a catalogue"), ids),
-    setFields: (fields) =>
-      api.catalog.groupUndo(api.i18n.t("import from a catalogue"), () => useCatalogStore.getState().restorePhotoFields(fields)),
-    applyEdits: (patches) => api.catalog.applyParamPatches(patches, "Catalogue import"),
+    beforeBatch: (ids) => api.catalog.beforeBatch(importName(), ids),
+    setFields: (fields) => api.catalog.groupUndo(importName(), () => useCatalogStore.getState().restorePhotoFields(fields)),
+    applyEdits: (patches) => api.catalog.applyParamPatches(patches, isFromSidecars() ? "Sidecar import" : "Catalogue import"),
     async addToCollection(name, photos) {
       const say = () => {};
       await api.commands.run(COLLECTIONS_COMMAND, {
@@ -211,7 +255,7 @@ export function createController(api: SafelightAPI, spawn: () => WorkerLike): Co
         progress: () => ({ update: say, done: say }),
       });
     },
-    edits: async (batch) => new Map(await reader.call("edits", { photos: batch.map(requestFor) })),
+    edits: async (batch) => new Map(await source?.edits(batch.map(requestFor))),
   };
 
   // Photos arrive while a folder is being scanned, and another folder may be
@@ -227,6 +271,7 @@ export function createController(api: SafelightAPI, spawn: () => WorkerLike): Co
   return {
     store,
     openCatalogue,
+    openSidecars,
     collectionsReady,
     async chooseFolder() {
       const picked = await api.project.pickDirectory("catalogue-import");
@@ -269,6 +314,12 @@ export function createController(api: SafelightAPI, spawn: () => WorkerLike): Co
     },
     cancel: () => running?.abort(),
     back: previewAgain,
+    startOver() {
+      running?.abort();
+      running = null;
+      letGo();
+      show({ name: "start" });
+    },
     dispose() {
       stopWatching();
       clearTimeout(settle);

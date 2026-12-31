@@ -1,13 +1,21 @@
 // What comes across, worked out before anything is written: for each kind, the
 // photos that gain something and those that have something of their own.
 
-import type { CatalogueCollection } from "../catalogue/types";
+import type { Catalogue, CatalogueCollection } from "../catalogue/types";
 import { FEATURES, type Feature } from "../develop/features";
 import type { CatalogPhoto, RestorableFields } from "../safelight";
 import type { Pair } from "./match";
 
 export const KINDS = ["develop", "ratings", "flags", "labels", "keywords", "collections"] as const;
 export type Kind = (typeof KINDS)[number];
+
+/** The kinds each source has. */
+export const KINDS_FROM: Readonly<Record<Catalogue["source"], readonly Kind[]>> = {
+  catalogue: KINDS,
+  darktable: ["develop", "ratings", "flags", "labels", "keywords"],
+  captureOne: ["develop", "ratings", "labels", "keywords"],
+};
+
 export type Picked = Readonly<Record<Kind, boolean>>;
 export const EVERYTHING: Picked = { develop: true, ratings: true, flags: true, labels: true, keywords: true, collections: true };
 
