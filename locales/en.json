@@ -1,0 +1,10 @@
+{
+  "{count} photos": {
+    "one": "{count} photo",
+    "other": "{count} photos"
+  },
+  "{found} of {count} photos found here": {
+    "one": "{found} of {count} photo found here",
+    "other": "{found} of {count} photos found here"
+  }
+}

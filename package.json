@@ -1,0 +1,36 @@
+{
+  "name": "safelight-catalogue-import",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Catalogue Import extension for Safelight: ratings, flags, labels, keywords, collections and develop settings from a Lightroom catalogue (.lrcat).",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --config vite.worker.config.ts && node scripts/copy-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run build && npm test",
+    "update-types": "node scripts/update-types.mjs"
+  },
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "safelight-lightroom-importer": "https://github.com/anthonyreimche/3rd-Party-Preset-Tools/archive/fd15dd37069ef1e3fd6f8b536d39a71d99925e0e.tar.gz"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "jsdom": "^29.1.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.10",
+    "zustand": "^5.0.14"
+  },
+  "keywords": [
+    "safelight-extension"
+  ]
+}
