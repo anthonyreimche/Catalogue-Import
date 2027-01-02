@@ -16,6 +16,8 @@ Brings your work across for the photos in the folder you have open, from
 4. Look over the preview: which of the catalogue's folders have photos here, how many photos gain what, and what can't come across. Nothing has been changed yet. Untick what you don't want.
 5. Press **Import**.
 
+![The window that opens: choose the folder of a catalogue, or read the sidecars beside the open folder's photos.](media/panel.webp)
+
 For another folder, open it in Safelight and press **Import catalogue…** again: the catalogue is still there, and the counts are made anew.
 
 If a folder has moved since, or its drive has another letter, press **Locate…** beside it and choose where it is now. The choice is remembered.
