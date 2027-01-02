@@ -3,6 +3,7 @@
   "name": "Catalogue Import",
   "version": "1.1.1",
   "description": "Bring ratings, labels, keywords, collections and edits across from a Lightroom catalogue (.lrcat), Capture One session settings (.cos) or darktable sidecars (.xmp), for the photos in the open folder. See what comes across, and what can't, first. Your files are never written to, and your work in Safelight stays unless you say otherwise.",
+  "icon": "https://cdn.jsdelivr.net/gh/anthonyreimche/Catalogue-Import@main/media/icon.jpg",
   "author": "Anthony Reimche",
   "main": "dist/index.js",
   "license": "GPL-3.0-or-later",
